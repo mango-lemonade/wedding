@@ -22,39 +22,54 @@ this repo, which is public.
 2. **Add the script.** In the Sheet: **Extensions → Apps Script**. Delete the sample code,
    paste in everything from `Code.gs`, and click **Save**.
 
-3. **Run setup once.** In the toolbar's function menu pick **`setup`**, then **Run**.
+3. **Set the RSVP password.** In the Apps Script editor: **Project Settings** (gear icon) →
+   **Script Properties** → **Add script property**. Property: `RSVP_PASSWORD`, value: the
+   same password as the Wix site. It lives only here — never in this repo. Guests type it
+   once per device; capitals don't matter.
+
+4. **Run setup.** In the toolbar's function menu pick **`setup`**, then **Run**.
    Google asks for permission: choose your account → **Advanced** → **Go to (project name)
    (unsafe)** → **Allow**. (The warning appears because the script is yours, not a
-   published app.) This creates the **Responses** and **Log** tabs.
+   published app.) This creates the **Responses** and **Log** tabs (or adds any new
+   columns to them) and stops with an error if the password property is missing.
 
-4. **Deploy it.** **Deploy → New deployment** → gear icon → **Web app**.
+5. **Deploy it.** **Deploy → New deployment** → gear icon → **Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone** (not "Anyone with a Google account" — guests shouldn't need to sign in)
 
    Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
 
-5. **Connect the page.** Paste that URL into `RSVP_ENDPOINT` near the bottom of
+6. **Connect the page.** Paste that URL into `RSVP_ENDPOINT` near the bottom of
    `rsvp/index.html` (or send it to Claude), then commit and push. Until it's set, the
    page shows "RSVPs open soon".
 
 ## Day to day
 
 - **Responses tab:** one row per guest with their latest answers. If a household
-  RSVPs again, their old rows are replaced. Every submission ever made is also kept in **Log**.
+  RSVPs again, their old rows are replaced. Every submission ever made is also kept in **Log**
+  (without the password). Lodging and `emails` (comma-separated, repeated on each guest row
+  of the household) are only filled in when someone in the party is coming.
+- **Changing the password:** edit `RSVP_PASSWORD` in Script Properties — no redeploy needed.
+  Guests who saved the old one are asked for the new one.
 - **Editing the guest list:** change the Guests tab any time — no redeploy needed.
   To let a waitlisted household RSVP, change their `invite_status` to `SENT`.
-- **Deadline:** set `DEADLINE` (e.g. `'2027-04-01'`) and `DEADLINE_LABEL`
-  (e.g. `'April 1, 2027'`) at the top of the script. RSVPs close at the end of that day,
+- **Deadline:** `DEADLINE` and `DEADLINE_LABEL` at the top of the script (currently
+  `'2027-04-18'` / `'Sunday, April 18, 2027'`). RSVPs close at the end of that day,
   Pacific time, and the page shows "Please reply by …".
 - **Changing the script later:** after saving, go to **Deploy → Manage deployments →
   ✏️ Edit → Version: New version → Deploy**. This keeps the same URL. (Creating a *new
   deployment* instead would give a new URL and the page would stop working.)
 - **Testing:** add a fake household to Guests (e.g. `H99`, `Test Guest`, `SENT`), RSVP as
   them, then delete that row and its rows in Responses. You can also try the page without
-  the Sheet at `info.spencerandjenna.com/rsvp/?demo` — nothing is saved in demo mode.
+  the Sheet at `info.spencerandjenna.com/rsvp/?demo` — nothing is saved in demo mode and any
+  password works there.
+- **Lodging options** are listed in both `Code.gs` (`LODGING_OPTIONS`) and
+  `rsvp/index.html` — change them together, script first.
 
 ## Privacy
 
-The web app is public so guests don't have to sign in, but it only answers two
-questions: "is there a household for this exact full name?" (returning just that
-household's names) and "save this household's answers". It never lists the guest list.
+The web app is public so guests don't have to sign in to Google, but every lookup and
+submission must include the RSVP password, which the script checks against Script
+Properties. With it, the script only answers "is there a household for this exact full
+name?" (returning just that household's names) and "save this household's answers". It
+never lists the guest list.

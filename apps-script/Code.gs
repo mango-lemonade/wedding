@@ -16,20 +16,30 @@ const CONFIG = {
   RESPONSES_SHEET: 'Responses',
   LOG_SHEET: 'Log',
   // RSVPs close at the end of this day, Pacific time. Leave blank to keep them open.
-  DEADLINE: '',          // e.g. '2027-04-01'
+  DEADLINE: '2027-04-18',
   // How the deadline reads on the RSVP page.
-  DEADLINE_LABEL: '',    // e.g. 'April 1, 2027'
+  DEADLINE_LABEL: 'Sunday, April 18, 2027',
   TIMEZONE: 'America/Los_Angeles',
   // Only households with one of these invite_status values can RSVP.
   OPEN_STATUSES: ['SENT'],
+  // The RSVP password is NOT stored here (this file is public on GitHub). Set it in
+  // Project Settings → Script Properties as RSVP_PASSWORD. Matching ignores capitals.
+  PASSWORD_PROPERTY: 'RSVP_PASSWORD',
+  MAX_EMAILS: 10,
 };
 
-const LODGING_OPTIONS = ['Big Sur Lodge', 'Elsewhere in Big Sur', 'Not sure yet'];
+const LODGING_OPTIONS = ['Big Sur Lodge', 'Elsewhere in Big Sur', "Haven't booked yet but will soon!"];
+
+// Old option labels still accepted from pages opened before a rename.
+const LODGING_RENAMED = { 'Not sure yet': "Haven't booked yet but will soon!" };
 
 const RESPONSE_HEADERS = [
   'updated_at', 'household_id', 'household_name', 'first_name', 'last_name',
   'attending', 'family_dinner', 'dietary', 'lodging', 'lodging_detail', 'submitted_by',
+  'emails',
 ];
+
+const PASSWORD_ERROR = "That password doesn't match. It's the same one you used for spencerandjenna.com.";
 
 const REQUIRED_GUEST_COLUMNS = [
   'household_id', 'household_name', 'first_name', 'last_name', 'aliases',
@@ -42,7 +52,11 @@ function doGet(e) {
   return respond_(() => {
     const params = (e && e.parameter) || {};
     if (params.action === 'config') return getConfig_();
-    if (params.action === 'lookup') return lookup_(params.name);
+    if (params.action === 'auth') {
+      checkPassword_(params.password);
+      return { ok: true };
+    }
+    if (params.action === 'lookup') return lookup_(params.name, params.password);
     throw new UserError('Unknown request.');
   });
 }
@@ -59,11 +73,13 @@ function doPost(e) {
   });
 }
 
-/** Run once from the Apps Script editor: creates the Responses and Log tabs. */
+/** Run from the Apps Script editor after pasting in new code: creates or updates the
+ *  Responses and Log tabs and checks the Guests tab and password are set up. */
 function setup() {
   getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS);
   getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload']);
   readGuests_(); // fails loudly here if the Guests tab is missing a column
+  expectedPassword_(); // fails loudly here if RSVP_PASSWORD isn't set
 }
 
 // ── Actions ─────────────────────────────────────────────────────────────────
@@ -72,8 +88,9 @@ function getConfig_() {
   return { ok: true, open: isOpen(new Date()), deadlineLabel: CONFIG.DEADLINE_LABEL };
 }
 
-function lookup_(name) {
+function lookup_(name, password) {
   if (!isOpen(new Date())) return { ok: true, closed: true };
+  checkPassword_(password);
   const guests = readGuests_();
   const households = findHouseholds(guests, name);
   if (!households.length) return { ok: true, households: [] };
@@ -89,6 +106,7 @@ function lookup_(name) {
 
 function submit_(payload) {
   if (!isOpen(new Date())) return { ok: true, closed: true };
+  checkPassword_(payload && payload.password);
   const guests = readGuests_();
   const now = new Date();
   const rows = buildResponseRows(guests, payload, now);
@@ -104,7 +122,7 @@ function submit_(payload) {
     }
     rows.forEach(row => sheet.appendRow(row));
     getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload'])
-      .appendRow([now, payload.householdId, JSON.stringify(payload)]);
+      .appendRow([now, payload.householdId, JSON.stringify(Object.assign({}, payload, { password: undefined }))]);
   } finally {
     lock.releaseLock();
   }
@@ -113,11 +131,45 @@ function submit_(payload) {
 
 // ── Pure logic (no Google services; tested locally) ─────────────────────────
 
-class UserError extends Error {}
+class UserError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.code = code;
+  }
+}
+
+function passwordMatches(given, expected) {
+  return !!expected && String(given == null ? '' : given).trim().toLowerCase() ===
+    String(expected).trim().toLowerCase();
+}
+
+const EMAIL_PATTERN = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+
+/** Cleans a list of emails: trims, drops blanks and duplicates, checks each one. */
+function parseEmails(list) {
+  const seen = {};
+  const emails = [];
+  (Array.isArray(list) ? list : []).forEach(e => {
+    const email = String(e == null ? '' : e).trim();
+    if (!email) return;
+    if (!EMAIL_PATTERN.test(email)) {
+      throw new UserError('"' + email.slice(0, 60) + '" doesn\'t look like an email address.');
+    }
+    if (!seen[email.toLowerCase()]) {
+      seen[email.toLowerCase()] = true;
+      emails.push(email);
+    }
+  });
+  if (!emails.length) throw new UserError('Please add at least one email so we can stay in touch.');
+  if (emails.length > CONFIG.MAX_EMAILS) {
+    throw new UserError('Please add no more than ' + CONFIG.MAX_EMAILS + ' emails.');
+  }
+  return emails;
+}
 
 function normalize(s) {
   return String(s == null ? '' : s)
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD').replace(/\p{M}/gu, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
@@ -197,8 +249,9 @@ function previousAnswers(responseValues, householdId) {
   });
   return {
     updatedAt: rows[0][0],
-    lodging: String(rows[0][8] || ''),
+    lodging: LODGING_RENAMED[rows[0][8]] || String(rows[0][8] || ''),
     lodgingDetail: String(rows[0][9] || ''),
+    emails: String(rows[0][11] || '').split(',').map(e => e.trim()).filter(Boolean),
     guests: guests,
   };
 }
@@ -236,20 +289,24 @@ function buildResponseRows(guests, payload, timestamp) {
     return { m: m, attending: attending, dinner: dinner, dietary: attending ? clean(a.dietary, 300) : '' };
   });
 
+  // Lodging and emails are only asked when someone in the party is coming.
   let lodging = '';
   let lodgingDetail = '';
+  let emails = '';
   if (anyAttending) {
     lodging = clean(payload.lodging, 50);
+    lodging = LODGING_RENAMED[lodging] || lodging;
     if (LODGING_OPTIONS.indexOf(lodging) === -1) {
       throw new UserError("Please let us know where you're staying.");
     }
     lodgingDetail = lodging === 'Elsewhere in Big Sur' ? clean(payload.lodgingDetail, 200) : '';
+    emails = parseEmails(payload.emails).join(', ');
   }
 
   const submittedBy = clean(payload.lookupName, 100);
   return perGuest.map(p => [
     timestamp, p.m.householdId, p.m.householdName, p.m.first, p.m.last,
-    p.attending ? 'Yes' : 'No', p.dinner, p.dietary, lodging, lodgingDetail, submittedBy,
+    p.attending ? 'Yes' : 'No', p.dinner, p.dietary, lodging, lodgingDetail, submittedBy, emails,
   ]);
 }
 
@@ -278,8 +335,24 @@ function getOrCreateSheet_(name, headers) {
     sheet = ss.insertSheet(name);
     sheet.appendRow(headers);
     sheet.setFrozenRows(1);
+    return sheet;
   }
+  // Add any columns introduced since the tab was created (e.g. "emails").
+  const header = sheet.getRange(1, 1, 1, headers.length);
+  if (header.getValues()[0].some((h, i) => h !== headers[i])) header.setValues([headers]);
   return sheet;
+}
+
+function expectedPassword_() {
+  const expected = PropertiesService.getScriptProperties().getProperty(CONFIG.PASSWORD_PROPERTY);
+  if (!expected) {
+    throw new Error('Set the ' + CONFIG.PASSWORD_PROPERTY + ' script property (Project Settings → Script Properties).');
+  }
+  return expected;
+}
+
+function checkPassword_(given) {
+  if (!passwordMatches(given, expectedPassword_())) throw new UserError(PASSWORD_ERROR, 'password');
 }
 
 function respond_(fn) {
@@ -293,6 +366,7 @@ function respond_(fn) {
       error: err instanceof UserError ? err.message
         : 'Something went wrong on our end. Please try again, or email us.',
     };
+    if (err instanceof UserError && err.code) body.code = err.code;
   }
   return ContentService.createTextOutput(JSON.stringify(body))
     .setMimeType(ContentService.MimeType.JSON);

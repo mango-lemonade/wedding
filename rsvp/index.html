@@ -427,6 +427,44 @@
       margin-top: 12px;
     }
 
+    .email-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .email-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .email-row .text-input {
+      flex: 1;
+    }
+
+    .email-remove {
+      background: none;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      width: 44px;
+      height: 46px;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .email-remove:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .add-email {
+      margin-top: 12px;
+    }
+
     /* Confirmation */
     .summary {
       list-style: none;
@@ -508,7 +546,8 @@
 </head>
 
 <body>
-  <div class="demo-banner" id="demo-banner" hidden>Demo mode: nothing is saved. Try “Spencer Burget” or “Alex Rivera”.
+  <div class="demo-banner" id="demo-banner" hidden>Demo mode: nothing is saved, and any password works. Try “Spencer
+    Burget” or “Alex Rivera”.
   </div>
   <div class="top-bar"><a href="../">← Wedding weekend details</a></div>
 
@@ -533,6 +572,21 @@
       <h2 class="section-title">RSVPs are closed</h2>
       <p class="section-intro">Our RSVP deadline has passed. If you need to change your reply, please email us at
         <a href="mailto:spencerandjenna27@gmail.com">spencerandjenna27@gmail.com</a>.</p>
+    </section>
+
+    <!-- Step 0: password -->
+    <section id="step-password" hidden>
+      <h2 class="section-title">Welcome</h2>
+      <p class="section-intro">To RSVP, enter the password from our wedding website, spencerandjenna.com.</p>
+      <form id="password-form" novalidate>
+        <label class="field-label" for="password">Password</label>
+        <div class="find-row">
+          <input class="text-input" id="password" name="password" type="password" autocomplete="current-password"
+            required>
+          <button class="btn btn-primary" id="password-btn" type="submit">Continue</button>
+        </div>
+        <div class="message message-error" id="password-error" role="alert" hidden></div>
+      </form>
     </section>
 
     <!-- Step 1: find invitation -->
@@ -578,6 +632,14 @@
         </div>
       </fieldset>
 
+      <fieldset class="lodging" id="emails" hidden>
+        <legend>How should we stay in touch?</legend>
+        <p class="help" style="margin-top: 0;">We'll send wedding updates here. Add an email for anyone in your
+          party who'd like them.</p>
+        <div class="email-list" id="email-list"></div>
+        <button class="btn-link add-email" id="add-email" type="button">+ Add another email</button>
+      </fieldset>
+
       <div class="message message-error" id="reply-error" role="alert" hidden></div>
       <div class="actions">
         <button class="btn btn-primary" id="reply-btn" type="submit">Send RSVP</button>
@@ -592,6 +654,7 @@
       <p class="section-intro" id="done-intro"></p>
       <ul class="summary" id="done-summary"></ul>
       <p class="help" id="done-lodging"></p>
+      <p class="help" id="done-emails" style="margin-top: 4px;"></p>
       <div class="actions">
         <a class="btn btn-primary" href="../">Weekend details</a>
         <button class="btn btn-secondary" id="done-edit" type="button">Change my RSVP</button>
@@ -613,16 +676,27 @@
       // While it's blank, this page shows "RSVPs open soon".
       const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbywmDiqSZmBPuzPbeswOyGCtiEpKBtHPpqYSSU9E0BK-uoG2qWYhINrALiYLAdO0W1J/exec';
 
-      const LODGING_OPTIONS = ['Big Sur Lodge', 'Elsewhere in Big Sur', 'Not sure yet'];
+      // Must match LODGING_OPTIONS in apps-script/Code.gs.
+      const LODGING_OPTIONS = ['Big Sur Lodge', 'Elsewhere in Big Sur', "Haven't booked yet but will soon!"];
+      const MAX_EMAILS = 10;
+      const EMAIL_PATTERN = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
       const DEMO = new URLSearchParams(location.search).has('demo');
+      const PASSWORD_KEY = 'sj-rsvp-password';
 
       const $ = id => document.getElementById(id);
-      const steps = ['step-soon', 'step-closed', 'step-find', 'step-pick', 'step-reply', 'step-done'];
+      const steps = ['step-soon', 'step-closed', 'step-password', 'step-find', 'step-pick', 'step-reply', 'step-done'];
       let current = null;   // household being answered
       let lookupName = '';
+      // The password is checked by the RSVP script; it's remembered on this device so guests type it once.
+      let password = '';
+      try { password = localStorage.getItem(PASSWORD_KEY) || ''; } catch (e) { /* storage blocked */ }
+      function rememberPassword(pw) {
+        password = pw;
+        try { pw ? localStorage.setItem(PASSWORD_KEY, pw) : localStorage.removeItem(PASSWORD_KEY); } catch (e) { }
+      }
 
       function normalize(s) {
-        return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+        return String(s == null ? '' : s).normalize('NFD').replace(/\p{M}/gu, '')
           .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       }
       const keyOf = m => normalize(m.first + ' ' + m.last);
@@ -655,12 +729,13 @@
       // ── API ────────────────────────────────────────────────────────────────
       const api = DEMO ? demoApi() : {
         config: () => get({ action: 'config' }),
-        lookup: name => get({ action: 'lookup', name: name }),
+        auth: pw => get({ action: 'auth', password: pw }),
+        lookup: name => get({ action: 'lookup', name: name, password: password }),
         submit: payload => fetch(RSVP_ENDPOINT, {
           method: 'POST',
           // text/plain keeps this a "simple" request so Apps Script needn't answer a CORS preflight
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(Object.assign({ password: password }, payload)),
         }).then(parse),
       };
 
@@ -671,7 +746,7 @@
       function parse(res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json().then(body => {
-          if (!body.ok) throw Object.assign(new Error(body.error), { userMessage: body.error });
+          if (!body.ok) throw Object.assign(new Error(body.error), { userMessage: body.error, code: body.code });
           return body;
         });
       }
@@ -679,6 +754,41 @@
       const NETWORK_ERROR = "We couldn't reach our RSVP system. Please check your connection and try again, " +
         'or email us at spencerandjenna27@gmail.com.';
       const messageFor = err => err.userMessage || NETWORK_ERROR;
+
+      // A rejected password (e.g. it was changed) sends the guest back to the password step.
+      function handleError(err, box) {
+        if (err.code === 'password') {
+          rememberPassword('');
+          $('password').value = '';
+          showError($('password-error'), err.userMessage);
+          show('step-password', $('password'));
+        } else {
+          showError(box, messageFor(err));
+        }
+      }
+
+      // ── Step 0: password ───────────────────────────────────────────────────
+      $('password-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const pw = $('password').value.trim();
+        const err = $('password-error');
+        if (!pw) {
+          showError(err, 'Please enter the password.');
+          return;
+        }
+        const btn = $('password-btn');
+        btn.disabled = true;
+        btn.textContent = 'Checking…';
+        api.auth(pw).then(() => {
+          rememberPassword(pw);
+          showError(err, '');
+          show('step-find', $('find-name'));
+        }).catch(e2 => showError(err, messageFor(e2))).finally(() => {
+          btn.disabled = false;
+          btn.textContent = 'Continue';
+        });
+      });
+      $('password').addEventListener('input', () => showError($('password-error'), ''));
 
       // ── Step 1: find ───────────────────────────────────────────────────────
       $('find-form').addEventListener('submit', e => {
@@ -705,7 +815,7 @@
           } else {
             renderPick(res.households);
           }
-        }).catch(e2 => showError(err, messageFor(e2))).finally(() => {
+        }).catch(e2 => handleError(e2, err)).finally(() => {
           btn.disabled = false;
           btn.textContent = 'Find my invitation';
         });
@@ -779,7 +889,7 @@
             extra,
           ]);
           card.querySelectorAll('input[name="attend-' + i + '"]').forEach(r =>
-            r.addEventListener('change', () => { extra.hidden = r.value !== 'yes'; updateLodging(); }));
+            r.addEventListener('change', () => { extra.hidden = r.value !== 'yes'; updateHouseholdQuestions(); }));
           return card;
         }));
 
@@ -789,8 +899,14 @@
             el('span', { text: o }),
           ])));
         $('lodging-detail').value = prev.lodgingDetail || '';
-        document.querySelectorAll('input[name="lodging"]').forEach(r => r.addEventListener('change', updateLodging));
-        updateLodging();
+        document.querySelectorAll('input[name="lodging"]').forEach(r =>
+          r.addEventListener('change', updateHouseholdQuestions));
+
+        $('email-list').replaceChildren();
+        const emails = (prev.emails && prev.emails.length) ? prev.emails : [''];
+        emails.forEach(e => addEmailRow(e));
+
+        updateHouseholdQuestions();
         showError($('reply-error'), '');
         show('step-reply', $('reply-title'));
       }
@@ -800,10 +916,64 @@
         return r ? r.value : '';
       };
 
-      function updateLodging() {
+      // Lodging and emails are only asked when someone in the party is coming.
+      function updateHouseholdQuestions() {
         const anyYes = current.members.some((m, i) => checked('attend-' + i) === 'yes');
         $('lodging').hidden = !anyYes;
+        $('emails').hidden = !anyYes;
         $('lodging-detail-wrap').hidden = checked('lodging') !== 'Elsewhere in Big Sur';
+      }
+
+      // ── Emails ─────────────────────────────────────────────────────────────
+      function emailRows() {
+        return [...$('email-list').querySelectorAll('.email-row')];
+      }
+
+      function updateEmailControls() {
+        const rows = emailRows();
+        rows.forEach((row, i) => {
+          row.querySelector('.email-remove').hidden = rows.length === 1;
+          row.querySelector('input').setAttribute('aria-label', 'Email ' + (i + 1));
+        });
+        $('add-email').hidden = rows.length >= MAX_EMAILS;
+      }
+
+      function addEmailRow(value, focus) {
+        const input = el('input', {
+          class: 'text-input', type: 'email', autocomplete: 'email', inputmode: 'email',
+          maxlength: '200', placeholder: 'name@example.com', value: value || '',
+        });
+        const remove = el('button', { class: 'email-remove', type: 'button', 'aria-label': 'Remove this email', text: '×' });
+        const row = el('div', { class: 'email-row' }, [input, remove]);
+        remove.addEventListener('click', () => {
+          row.remove();
+          updateEmailControls();
+          emailRows()[0].querySelector('input').focus();
+        });
+        $('email-list').append(row);
+        updateEmailControls();
+        if (focus) input.focus();
+      }
+
+      $('add-email').addEventListener('click', () => {
+        if (emailRows().length < MAX_EMAILS) addEmailRow('', true);
+      });
+
+      /** Returns { emails } or { error } — same rules as the RSVP script. */
+      function collectEmails() {
+        const seen = {};
+        const emails = [];
+        for (const row of emailRows()) {
+          const email = row.querySelector('input').value.trim();
+          if (!email) continue;
+          if (!EMAIL_PATTERN.test(email)) return { error: '"' + email + '" doesn\'t look like an email address.' };
+          if (!seen[email.toLowerCase()]) {
+            seen[email.toLowerCase()] = true;
+            emails.push(email);
+          }
+        }
+        if (!emails.length) return { error: 'Please add at least one email so we can stay in touch.' };
+        return { emails: emails };
       }
 
       $('reply-title').setAttribute('tabindex', '-1');
@@ -828,6 +998,12 @@
         const anyYes = guests.some(g => g.attending === 'yes');
         const lodging = anyYes ? checked('lodging') : '';
         if (anyYes && !lodging) return showError(err, "Please let us know where you're staying.");
+        let emails = [];
+        if (anyYes) {
+          const result = collectEmails();
+          if (result.error) return showError(err, result.error);
+          emails = result.emails;
+        }
         showError(err, '');
 
         const payload = {
@@ -836,6 +1012,7 @@
           guests: guests,
           lodging: lodging,
           lodgingDetail: lodging === 'Elsewhere in Big Sur' ? $('lodging-detail').value.trim() : '',
+          emails: emails,
         };
         const btn = $('reply-btn');
         btn.disabled = true;
@@ -843,7 +1020,7 @@
         api.submit(payload).then(res => {
           if (res.closed) return show('step-closed');
           renderDone(payload);
-        }).catch(e2 => showError(err, messageFor(e2))).finally(() => {
+        }).catch(e2 => handleError(e2, err)).finally(() => {
           btn.disabled = false;
           btn.textContent = 'Send RSVP';
         });
@@ -867,12 +1044,14 @@
         $('done-lodging').textContent = payload.lodging
           ? 'Staying: ' + payload.lodging + (payload.lodgingDetail ? ' (' + payload.lodgingDetail + ')' : '')
           : '';
+        $('done-emails').textContent = payload.emails.length ? 'Updates go to: ' + payload.emails.join(', ') : '';
         // Remember these answers so "Change my RSVP" starts from them.
         current = Object.assign({}, current);
         current.previous = {
           updatedAt: '',
           lodging: payload.lodging,
           lodgingDetail: payload.lodgingDetail,
+          emails: payload.emails,
           guests: Object.fromEntries(payload.guests.map(g => [keyOf(g), g])),
         };
         show('step-done');
@@ -897,7 +1076,8 @@
         ];
         const wait = v => new Promise(r => setTimeout(() => r(v), 450));
         return {
-          config: () => wait({ ok: true, open: true, deadlineLabel: 'April 1, 2027' }),
+          config: () => wait({ ok: true, open: true, deadlineLabel: 'Sunday, April 18, 2027' }),
+          auth: () => wait({ ok: true }),   // demo accepts any password
           lookup: name => wait({
             ok: true,
             households: households.filter(h => h.members.some(m => keyOf(m) === normalize(name))),
@@ -906,7 +1086,7 @@
             const h = households.find(x => x.id === payload.householdId);
             h.previous = {
               updatedAt: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-              lodging: payload.lodging, lodgingDetail: payload.lodgingDetail,
+              lodging: payload.lodging, lodgingDetail: payload.lodgingDetail, emails: payload.emails,
               guests: Object.fromEntries(payload.guests.map(g => [keyOf(g), g])),
             };
             return wait({ ok: true, saved: payload.guests.length });
@@ -920,7 +1100,7 @@
         return;
       }
       $('demo-banner').hidden = !DEMO;
-      show('step-find');
+      show(password ? 'step-find' : 'step-password');
       api.config().then(cfg => {
         if (!cfg.open) return show('step-closed');
         if (cfg.deadlineLabel) {
