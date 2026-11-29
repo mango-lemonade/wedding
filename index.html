@@ -310,6 +310,10 @@
       color: var(--teal);
     }
 
+    .page-nav a.nav-rsvp {
+      color: var(--teal);
+    }
+
     /* Mobile nav: fade-right edge hint for scrollability */
     @media (max-width: 600px) {
       .page-nav {
@@ -887,6 +891,16 @@
       animation-delay: 0.5s;
     }
 
+    .hero-rsvp {
+      margin-top: 44px;
+      animation-delay: 0.64s;
+    }
+
+    .hero-rsvp .btn {
+      padding: 16px 52px;
+      font-size: 11px;
+    }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 600px) {
       .tldr-card {
@@ -1270,11 +1284,15 @@
         <span class="value">May 28 – May 31</span>
       </div>
     </div>
+    <div class="hero-rsvp">
+      <a href="rsvp/" class="btn btn-primary">RSVP</a>
+    </div>
   </header>
 
   <!-- STICKY NAV -->
   <nav class="page-nav">
     <ul>
+      <li><a href="rsvp/" class="nav-rsvp">RSVP</a></li>
       <li><a href="#overview">Overview</a></li>
       <li><a href="#weekend">Weekend</a></li>
       <li><a href="#places">Our spots</a></li>
@@ -1817,7 +1835,9 @@
       We hope you can make it. Big Sur's magic will make it all make sense once you're there. Sharing our wedding
       weekend with you is something we'll carry for the rest of our lives.</p>
     <div class="cta-btn-group">
-      <a href="mailto:spencerandjenna27@gmail.com" class="btn btn-primary">Email Us</a>
+      <a href="rsvp/" class="btn btn-primary">RSVP</a>
+      <a href="mailto:spencerandjenna27@gmail.com" class="btn btn-secondary"
+        style="color: rgba(251,251,251,0.7); border-color: rgba(251,251,251,0.2);">Email Us</a>
       <a href="#top" class="btn btn-secondary"
         style="color: rgba(251,251,251,0.7); border-color: rgba(251,251,251,0.2);">Back to Top</a>
     </div>
