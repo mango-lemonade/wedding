@@ -39,7 +39,7 @@ const LODGING_RENAMED = { 'Not sure yet': "Haven't booked yet but will soon!" };
 const RESPONSE_HEADERS = [
   'updated_at', 'household_id', 'household_name', 'first_name', 'last_name',
   'attending', 'family_dinner', 'dietary', 'lodging', 'lodging_detail', 'submitted_by',
-  'emails', 'phones',
+  'emails', 'phones', 'friends_bbq',
 ];
 
 const TEXT_LIST_HEADERS = ['phone', 'household_id', 'household_name', 'updated_at'];
@@ -228,6 +228,8 @@ function parseGuests(values) {
     throw new Error('Guests tab is missing column(s): ' + missing.join(', '));
   }
   const col = name => header.indexOf(name);
+  // Optional friends_bbq column; without it, everyone not at the family dinner is asked.
+  const hasBbqColumn = col('friends_bbq') !== -1;
   return values.slice(1)
     .filter(row => String(row[col('household_id')]).trim() && String(row[col('first_name')]).trim())
     .map(row => ({
@@ -237,6 +239,7 @@ function parseGuests(values) {
       last: String(row[col('last_name')]).trim(),
       aliases: String(row[col('aliases')]).split(/[,;]/).map(a => a.trim()).filter(Boolean),
       familyDinner: parseBool(row[col('family_dinner')]),
+      friendsBbq: hasBbqColumn ? parseBool(row[col('friends_bbq')]) : !parseBool(row[col('family_dinner')]),
       status: String(row[col('invite_status')]).trim().toUpperCase(),
     }));
 }
@@ -273,6 +276,7 @@ function findHouseholds(guests, query) {
       id: id,
       name: members[0].householdName,
       familyDinner: members.some(m => m.familyDinner),
+      friendsBbq: members.some(m => m.friendsBbq),
       members: members.map(m => ({ first: m.first, last: m.last })),
     };
   });
@@ -287,6 +291,7 @@ function previousAnswers(responseValues, householdId) {
     guests[guestKey(r[3], r[4])] = {
       attending: r[5] === 'Yes' ? 'yes' : r[5] === 'No' ? 'no' : '',
       familyDinner: r[6] === 'Yes' ? 'yes' : r[6] === 'No' ? 'no' : '',
+      friendsBbq: r[13] === 'Yes' ? 'yes' : r[13] === 'No' ? 'no' : '',
       dietary: String(r[7] || ''),
     };
   });
@@ -311,6 +316,7 @@ function buildResponseRows(guests, payload, timestamp) {
     throw new UserError("We couldn't find your invitation. Please email us.");
   }
   const familyDinner = members.some(m => m.familyDinner);
+  const friendsBbq = members.some(m => m.friendsBbq);
   const answers = {};
   payload.guests.forEach(a => { if (a) answers[guestKey(a.first, a.last)] = a; });
 
@@ -330,7 +336,14 @@ function buildResponseRows(guests, payload, timestamp) {
       }
       dinner = a.familyDinner === 'yes' ? 'Yes' : 'No';
     }
-    return { m: m, attending: attending, dinner: dinner, dietary: attending ? clean(a.dietary, 300) : '' };
+    let bbq = '';
+    if (friendsBbq && attending) {
+      if (a.friendsBbq !== 'yes' && a.friendsBbq !== 'no') {
+        throw new UserError('Please let us know whether ' + m.first + ' will join the friends barbecue.');
+      }
+      bbq = a.friendsBbq === 'yes' ? 'Yes' : 'No';
+    }
+    return { m: m, attending: attending, dinner: dinner, bbq: bbq, dietary: attending ? clean(a.dietary, 300) : '' };
   });
 
   // Lodging, emails and texts are only asked when someone in the party is coming.
@@ -353,7 +366,7 @@ function buildResponseRows(guests, payload, timestamp) {
   const submittedBy = clean(payload.lookupName, 100);
   return perGuest.map(p => [
     timestamp, p.m.householdId, p.m.householdName, p.m.first, p.m.last,
-    p.attending ? 'Yes' : 'No', p.dinner, p.dietary, lodging, lodgingDetail, submittedBy, emails, phones,
+    p.attending ? 'Yes' : 'No', p.dinner, p.dietary, lodging, lodgingDetail, submittedBy, emails, phones, p.bbq,
   ]);
 }
 

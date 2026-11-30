@@ -975,6 +975,15 @@
               pills('dinner-' + i, [['yes', 'Will attend'], ['no', "Can't make it"]], p.familyDinner),
             ]));
           }
+          if (h.friendsBbq) {
+            extra.append(el('fieldset', { class: 'sub-question' }, [
+              el('legend', {}, [
+                'Friends barbecue',
+                el('small', { text: 'Sunday, May 30 · Late afternoon · Pfeiffer Big Sur State Park Picnic Area' }),
+              ]),
+              pills('bbq-' + i, [['yes', 'Will attend'], ['no', "Can't make it"]], p.friendsBbq),
+            ]));
+          }
           const dietId = 'diet-' + i;
           extra.append(el('div', {}, [
             el('label', { class: 'field-label', for: dietId, text: 'Dietary restrictions or allergies' }),
@@ -1176,12 +1185,15 @@
           last: m.last,
           attending: checked('attend-' + i),
           familyDinner: current.familyDinner ? checked('dinner-' + i) : '',
+          friendsBbq: current.friendsBbq ? checked('bbq-' + i) : '',
           dietary: ($('diet-' + i).value || '').trim(),
         }));
         const missing = guests.find(g => !g.attending);
         if (missing) return showError(err, 'Please let us know whether ' + missing.first + ' can attend.');
         const noDinner = current.familyDinner && guests.find(g => g.attending === 'yes' && !g.familyDinner);
         if (noDinner) return showError(err, 'Please let us know whether ' + noDinner.first + ' will join the family dinner.');
+        const noBbq = current.friendsBbq && guests.find(g => g.attending === 'yes' && !g.friendsBbq);
+        if (noBbq) return showError(err, 'Please let us know whether ' + noBbq.first + ' will join the friends barbecue.');
         const anyYes = guests.some(g => g.attending === 'yes');
         const lodging = anyYes ? checked('lodging') : '';
         if (anyYes && !lodging) return showError(err, "Please let us know where you're staying.");
@@ -1234,6 +1246,9 @@
           if (g.attending === 'yes' && current.familyDinner) {
             bits.push(g.familyDinner === 'yes' ? 'family dinner: yes' : 'family dinner: no');
           }
+          if (g.attending === 'yes' && current.friendsBbq) {
+            bits.push(g.friendsBbq === 'yes' ? 'friends barbecue: yes' : 'friends barbecue: no');
+          }
           if (g.attending === 'yes' && g.dietary) bits.push(g.dietary);
           return el('li', {}, [el('strong', { text: fullName(g) }), el('span', { text: bits.join(' · ') })]);
         }));
@@ -1265,11 +1280,11 @@
       function demoApi() {
         const households = [
           {
-            id: 'D1', name: 'Spencer & Jenna', familyDinner: true, previous: null,
+            id: 'D1', name: 'Spencer & Jenna', familyDinner: true, friendsBbq: false, previous: null,
             members: [{ first: 'Spencer', last: 'Burget' }, { first: 'Jenna', last: 'Lewinstein' }],
           },
           {
-            id: 'D2', name: 'Alex & Sam', familyDinner: false, previous: null,
+            id: 'D2', name: 'Alex & Sam', familyDinner: false, friendsBbq: true, previous: null,
             members: [{ first: 'Alex', last: 'Rivera' }, { first: 'Sam', last: 'Rivera' }],
           },
         ];

@@ -17,6 +17,7 @@ this repo, which is public.
    | `first_name`, `last_name` | Guests find themselves by typing first + last name |
    | `aliases` | Other first names they might type, comma-separated (e.g. `Daniel`) |
    | `family_dinner` | `TRUE` shows the Friday family dinner question to that household |
+   | `friends_bbq` *(optional)* | `TRUE` shows the Sunday friends barbecue question. Without this column, every household with `family_dinner` = `FALSE` gets it |
    | `invite_status` | Only `SENT` households can RSVP (`WAITLIST` can't) |
 
 2. **Add the script.** In the Sheet: **Extensions → Apps Script**. Delete the sample code,
@@ -49,6 +50,8 @@ this repo, which is public.
   RSVPs again, their old rows are replaced. Every submission ever made is also kept in **Log**
   (without the password). Lodging and `emails` (comma-separated, repeated on each guest row
   of the household) are only filled in when someone in the party is coming.
+- **Family dinner and friends barbecue:** `family_dinner` and `friends_bbq` are Yes/No for
+  each guest who's coming, and blank for guests who aren't, or whose household wasn't asked.
 - **Texts:** guests who check "Text us weekend-of updates" (it starts unchecked, and only
   shows when someone is coming) add up to 4 mobile numbers. They're saved in `phones` as
   `+18315551234` (comma-separated, like `emails`). A blank `phones` cell means the household
