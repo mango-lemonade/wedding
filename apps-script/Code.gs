@@ -81,7 +81,7 @@ function doPost(e) {
 /** Run from the Apps Script editor after pasting in new code: creates or updates the
  *  Responses and Log tabs and checks the Guests tab and password are set up. */
 function setup() {
-  keepAsText_(getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS), RESPONSE_HEADERS, 'phones');
+  getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS);
   getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload']);
   refreshTextList_();
   readGuests_(); // fails loudly here if the Guests tab is missing a column
@@ -121,13 +121,13 @@ function submit_(payload) {
   lock.waitLock(20000);
   try {
     const sheet = getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS);
-    keepAsText_(sheet, RESPONSE_HEADERS, 'phones');
     const values = sheet.getDataRange().getValues();
     // Replace this household's earlier answers so Responses holds only the latest.
     for (let r = values.length - 1; r >= 1; r--) {
       if (String(values[r][1]) === String(payload.householdId)) sheet.deleteRow(r + 1);
     }
-    rows.forEach(row => sheet.appendRow(row));
+    // Column 1 is the timestamp; everything after it is stored as typed.
+    writeRowsAsText_(sheet, sheet.getLastRow() + 1, rows, 2);
     refreshTextList_();
     getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload'])
       .appendRow([now, payload.householdId, JSON.stringify(Object.assign({}, payload, { password: undefined }))]);
@@ -375,8 +375,9 @@ function textListRows(responseValues) {
   const seen = {};
   const rows = [];
   responseValues.slice(1).forEach(r => {
-    String(r[12] || '').split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
-      if (seen[p]) return;
+    String(r[12] || '').split(',').map(p => p.trim()).forEach(p => {
+      // Skip anything that isn't a saved number, e.g. an old "#ERROR!" cell.
+      if (p.charAt(0) !== '+' || seen[p]) return;
       seen[p] = true;
       rows.push([p, r[1], r[2], r[0]]);
     });
@@ -417,19 +418,25 @@ function getOrCreateSheet_(name, headers) {
   return sheet;
 }
 
-/** Keeps a column as plain text so Sheets doesn't read "+1555…" as a formula or number. */
-function keepAsText_(sheet, headers, column) {
-  const col = headers.indexOf(column) + 1;
-  sheet.getRange(1, col, sheet.getMaxRows(), 1).setNumberFormat('@');
+/** Writes rows starting at startRow, with columns from textFromCol on set to plain text
+ *  first. Otherwise Sheets reads guest-typed values like "+15551234567" or "=..." as
+ *  formulas (showing #ERROR!) or numbers. appendRow ignores the column format, so
+ *  rows are written as a block with setValues instead. */
+function writeRowsAsText_(sheet, startRow, rows, textFromCol) {
+  if (!rows.length) return;
+  const width = rows[0].length;
+  sheet.getRange(startRow, textFromCol, rows.length, width - textFromCol + 1).setNumberFormat('@');
+  sheet.getRange(startRow, 1, rows.length, width).setValues(rows);
 }
 
 /** Rebuilds the Text list tab from Responses, so it always matches the latest answers. */
 function refreshTextList_() {
   const sheet = getOrCreateSheet_(CONFIG.TEXT_LIST_SHEET, TEXT_LIST_HEADERS);
-  keepAsText_(sheet, TEXT_LIST_HEADERS, 'phone');
   const rows = textListRows(readResponses_());
   if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, TEXT_LIST_HEADERS.length).clearContent();
-  if (rows.length) sheet.getRange(2, 1, rows.length, TEXT_LIST_HEADERS.length).setValues(rows);
+  // phone, household_id and household_name as text; updated_at stays a date.
+  writeRowsAsText_(sheet, 2, rows.map(r => r.slice(0, 3)), 1);
+  if (rows.length) sheet.getRange(2, 4, rows.length, 1).setValues(rows.map(r => [r[3]]));
 }
 
 function expectedPassword_() {
