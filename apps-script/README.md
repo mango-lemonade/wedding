@@ -30,8 +30,8 @@ this repo, which is public.
 4. **Run setup.** In the toolbar's function menu pick **`setup`**, then **Run**.
    Google asks for permission: choose your account → **Advanced** → **Go to (project name)
    (unsafe)** → **Allow**. (The warning appears because the script is yours, not a
-   published app.) This creates the **Responses** and **Log** tabs (or adds any new
-   columns to them) and stops with an error if the password property is missing.
+   published app.) This creates the **Responses**, **Log** and **Text list** tabs (or adds
+   any new columns to them) and stops with an error if the password property is missing.
 
 5. **Deploy it.** **Deploy → New deployment** → gear icon → **Web app**.
    - Execute as: **Me**
@@ -49,6 +49,12 @@ this repo, which is public.
   RSVPs again, their old rows are replaced. Every submission ever made is also kept in **Log**
   (without the password). Lodging and `emails` (comma-separated, repeated on each guest row
   of the household) are only filled in when someone in the party is coming.
+- **Texts:** guests who check "Text us weekend-of updates" (it starts unchecked, and only
+  shows when someone is coming) add up to 4 mobile numbers. They're saved in `phones` as
+  `+18315551234` (comma-separated, like `emails`). A blank `phones` cell means the household
+  didn't opt in. The **Text list** tab is rebuilt after every RSVP with each opted-in number
+  once, ready to paste into a texting service or your phone. Don't edit it by hand; your
+  changes would be overwritten.
 - **Changing the password:** edit `RSVP_PASSWORD` in Script Properties — no redeploy needed.
   Guests who saved the old one are asked for the new one.
 - **Editing the guest list:** change the Guests tab any time — no redeploy needed.

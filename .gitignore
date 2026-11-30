@@ -27,3 +27,17 @@ dist/
 # Large source files you might not want in git (uncomment if needed)
 # *.psd
 # *.ai
+
+# Licensed fonts: only the WOFF2 web files may be committed (Personal EULA forbids
+# sharing the desktop OTF/TTF files). The EULA also contains personal details.
+assets/fonts/*/OTF/
+assets/fonts/*/TTF/
+assets/fonts/*EULA*.pdf
+# Only the SangBleu weights the site actually uses are committed.
+assets/fonts/*/WOFF2/*
+!assets/fonts/*/WOFF2/SangBleuSunrise-Light.woff2
+!assets/fonts/*/WOFF2/SangBleuSunrise-LightItalic.woff2
+!assets/fonts/*/WOFF2/SangBleuSunrise-Regular.woff2
+!assets/fonts/*/WOFF2/SangBleuSunrise-RegularItalic.woff2
+!assets/fonts/*/WOFF2/SangBleuSunrise-Medium.woff2
+!assets/fonts/*/WOFF2/SangBleuSunrise-Bold.woff2

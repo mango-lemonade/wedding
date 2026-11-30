@@ -9,12 +9,14 @@
  *   Guests     — you maintain it (one row per person; see README for columns)
  *   Responses  — written by this script, one row per guest, latest answers only
  *   Log        — written by this script, every submission ever made (history)
+ *   Text list  — written by this script, every opted-in phone number (one per row)
  */
 
 const CONFIG = {
   GUESTS_SHEET: 'Guests',
   RESPONSES_SHEET: 'Responses',
   LOG_SHEET: 'Log',
+  TEXT_LIST_SHEET: 'Text list',
   // RSVPs close at the end of this day, Pacific time. Leave blank to keep them open.
   DEADLINE: '2027-04-18',
   // How the deadline reads on the RSVP page.
@@ -26,6 +28,7 @@ const CONFIG = {
   // Project Settings → Script Properties as RSVP_PASSWORD. Matching ignores capitals.
   PASSWORD_PROPERTY: 'RSVP_PASSWORD',
   MAX_EMAILS: 10,
+  MAX_PHONES: 4,
 };
 
 const LODGING_OPTIONS = ['Big Sur Lodge', 'Elsewhere in Big Sur', "Haven't booked yet but will soon!"];
@@ -36,10 +39,12 @@ const LODGING_RENAMED = { 'Not sure yet': "Haven't booked yet but will soon!" };
 const RESPONSE_HEADERS = [
   'updated_at', 'household_id', 'household_name', 'first_name', 'last_name',
   'attending', 'family_dinner', 'dietary', 'lodging', 'lodging_detail', 'submitted_by',
-  'emails',
+  'emails', 'phones',
 ];
 
-const PASSWORD_ERROR = "That password doesn't match. It's the same one you used for spencerandjenna.com.";
+const TEXT_LIST_HEADERS = ['phone', 'household_id', 'household_name', 'updated_at'];
+
+const PASSWORD_ERROR = "That password doesn't match. Please check the one you received with your invite.";
 
 const REQUIRED_GUEST_COLUMNS = [
   'household_id', 'household_name', 'first_name', 'last_name', 'aliases',
@@ -76,8 +81,9 @@ function doPost(e) {
 /** Run from the Apps Script editor after pasting in new code: creates or updates the
  *  Responses and Log tabs and checks the Guests tab and password are set up. */
 function setup() {
-  getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS);
+  keepAsText_(getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS), RESPONSE_HEADERS, 'phones');
   getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload']);
+  refreshTextList_();
   readGuests_(); // fails loudly here if the Guests tab is missing a column
   expectedPassword_(); // fails loudly here if RSVP_PASSWORD isn't set
 }
@@ -115,12 +121,14 @@ function submit_(payload) {
   lock.waitLock(20000);
   try {
     const sheet = getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS);
+    keepAsText_(sheet, RESPONSE_HEADERS, 'phones');
     const values = sheet.getDataRange().getValues();
     // Replace this household's earlier answers so Responses holds only the latest.
     for (let r = values.length - 1; r >= 1; r--) {
       if (String(values[r][1]) === String(payload.householdId)) sheet.deleteRow(r + 1);
     }
     rows.forEach(row => sheet.appendRow(row));
+    refreshTextList_();
     getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload'])
       .appendRow([now, payload.householdId, JSON.stringify(Object.assign({}, payload, { password: undefined }))]);
   } finally {
@@ -165,6 +173,41 @@ function parseEmails(list) {
     throw new UserError('Please add no more than ' + CONFIG.MAX_EMAILS + ' emails.');
   }
   return emails;
+}
+
+/** Turns a typed phone number into +15551234567 form, or returns '' if it isn't one.
+ *  US numbers can be typed any way (10 digits, or 11 starting with 1); other countries
+ *  need a leading +. */
+function normalizePhone(s) {
+  const raw = String(s == null ? '' : s).trim();
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (raw.charAt(0) === '+') {
+    if (/^1/.test(digits)) return digits.length === 11 ? '+' + digits : '';
+    return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
+  }
+  if (digits.length === 10 && /^[2-9]/.test(digits)) return '+1' + digits;
+  if (digits.length === 11 && /^1[2-9]/.test(digits)) return '+' + digits;
+  return '';
+}
+
+/** Cleans a list of phone numbers: normalizes, drops blanks and duplicates, checks each one. */
+function parsePhones(list) {
+  const phones = [];
+  (Array.isArray(list) ? list : []).forEach(p => {
+    const typed = String(p == null ? '' : p).trim();
+    if (!typed) return;
+    const phone = normalizePhone(typed);
+    if (!phone) {
+      throw new UserError('"' + typed.slice(0, 40) + '" doesn\'t look like a phone number. ' +
+        'For numbers outside the US, start with + and the country code.');
+    }
+    if (phones.indexOf(phone) === -1) phones.push(phone);
+  });
+  if (!phones.length) throw new UserError('Please add a phone number for texts, or uncheck the texting box.');
+  if (phones.length > CONFIG.MAX_PHONES) {
+    throw new UserError('Please add no more than ' + CONFIG.MAX_PHONES + ' phone numbers.');
+  }
+  return phones;
 }
 
 function normalize(s) {
@@ -252,6 +295,7 @@ function previousAnswers(responseValues, householdId) {
     lodging: LODGING_RENAMED[rows[0][8]] || String(rows[0][8] || ''),
     lodgingDetail: String(rows[0][9] || ''),
     emails: String(rows[0][11] || '').split(',').map(e => e.trim()).filter(Boolean),
+    phones: String(rows[0][12] || '').split(',').map(p => p.trim()).filter(Boolean),
     guests: guests,
   };
 }
@@ -289,10 +333,11 @@ function buildResponseRows(guests, payload, timestamp) {
     return { m: m, attending: attending, dinner: dinner, dietary: attending ? clean(a.dietary, 300) : '' };
   });
 
-  // Lodging and emails are only asked when someone in the party is coming.
+  // Lodging, emails and texts are only asked when someone in the party is coming.
   let lodging = '';
   let lodgingDetail = '';
   let emails = '';
+  let phones = '';
   if (anyAttending) {
     lodging = clean(payload.lodging, 50);
     lodging = LODGING_RENAMED[lodging] || lodging;
@@ -301,13 +346,29 @@ function buildResponseRows(guests, payload, timestamp) {
     }
     lodgingDetail = lodging === 'Elsewhere in Big Sur' ? clean(payload.lodgingDetail, 200) : '';
     emails = parseEmails(payload.emails).join(', ');
+    // Texting is opt-in: numbers are only saved when the guest checked the box.
+    if (payload.textOptIn === true) phones = parsePhones(payload.phones).join(', ');
   }
 
   const submittedBy = clean(payload.lookupName, 100);
   return perGuest.map(p => [
     timestamp, p.m.householdId, p.m.householdName, p.m.first, p.m.last,
-    p.attending ? 'Yes' : 'No', p.dinner, p.dietary, lodging, lodgingDetail, submittedBy, emails,
+    p.attending ? 'Yes' : 'No', p.dinner, p.dietary, lodging, lodgingDetail, submittedBy, emails, phones,
   ]);
+}
+
+/** Every opted-in phone number from the Responses tab, once each, for the Text list tab. */
+function textListRows(responseValues) {
+  const seen = {};
+  const rows = [];
+  responseValues.slice(1).forEach(r => {
+    String(r[12] || '').split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
+      if (seen[p]) return;
+      seen[p] = true;
+      rows.push([p, r[1], r[2], r[0]]);
+    });
+  });
+  return rows;
 }
 
 function isOpen(now) {
@@ -337,10 +398,25 @@ function getOrCreateSheet_(name, headers) {
     sheet.setFrozenRows(1);
     return sheet;
   }
-  // Add any columns introduced since the tab was created (e.g. "emails").
+  // Add any columns introduced since the tab was created (e.g. "phones").
   const header = sheet.getRange(1, 1, 1, headers.length);
   if (header.getValues()[0].some((h, i) => h !== headers[i])) header.setValues([headers]);
   return sheet;
+}
+
+/** Keeps a column as plain text so Sheets doesn't read "+1555…" as a formula or number. */
+function keepAsText_(sheet, headers, column) {
+  const col = headers.indexOf(column) + 1;
+  sheet.getRange(1, col, sheet.getMaxRows(), 1).setNumberFormat('@');
+}
+
+/** Rebuilds the Text list tab from Responses, so it always matches the latest answers. */
+function refreshTextList_() {
+  const sheet = getOrCreateSheet_(CONFIG.TEXT_LIST_SHEET, TEXT_LIST_HEADERS);
+  keepAsText_(sheet, TEXT_LIST_HEADERS, 'phone');
+  const rows = textListRows(readResponses_());
+  if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, TEXT_LIST_HEADERS.length).clearContent();
+  if (rows.length) sheet.getRange(2, 1, rows.length, TEXT_LIST_HEADERS.length).setValues(rows);
 }
 
 function expectedPassword_() {

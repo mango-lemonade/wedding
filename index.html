@@ -27,15 +27,56 @@
   <meta name="twitter:title" content="Spencer & Jenna May 2027">
   <meta name="twitter:description" content="Join us for our wedding weekend in Big Sur, Memorial Day weekend 2027.">
   <meta name="twitter:image" content="https://info.spencerandjenna.com/assets/images/socialcard.JPG">
-  <style id="isabellafont">
+  <style id="fonts">
     @font-face {
-      font-family: 'Isabella Sans';
-      src: url('assets/fonts/isabella_sans-VF.ttf') format('truetype');
-      font-weight: 100 900;
+      font-family: 'SangBleu Sunrise';
+      src: url('assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Light.woff2') format('woff2');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
     }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-LightItalic.woff2') format('woff2');
+      font-weight: 300;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-RegularItalic.woff2') format('woff2');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
   </style>
   <style>
     :root {
+      /* SangBleu Sunrise everywhere (licensed to Jenna; only WOFF2 files may be committed). */
+      --font-display: 'SangBleu Sunrise', Georgia, serif;
+      --font-body: 'SangBleu Sunrise', Georgia, serif;
       --green-dark: #0C260F;
       --green-mid: #485B4A;
       --cream: #FBFBFB;
@@ -71,7 +112,7 @@
     body {
       background: #FBFBFB;
       color: #1A1A1A;
-      font-family: 'Isabella Sans', sans-serif;
+      font-family: var(--font-body);
       font-weight: 300;
       font-size: 16px;
       line-height: 1.75;
@@ -82,7 +123,7 @@
 
     /* Eyebrow: ALL CAPS, wide tracking, small, teal */
     .eyebrow {
-      font-family: 'Isabella Sans', sans-serif;
+      font-family: var(--font-body);
       font-weight: 500;
       font-size: 10px;
       letter-spacing: 0.28em;
@@ -92,7 +133,7 @@
 
     /* Display: Italiana, large, light */
     .display {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-weight: 400;
       line-height: 1.05;
       letter-spacing: 0.01em;
@@ -100,7 +141,7 @@
 
     /* Section title */
     .section-title {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-weight: 400;
       font-size: clamp(24px, 4vw, 40px);
       line-height: 1.1;
@@ -219,7 +260,7 @@
     }
 
     .hero-name {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: clamp(42px, 9vw, 96px);
       font-weight: 400;
       line-height: 1.0;
@@ -236,7 +277,7 @@
     }
 
     .hero-location {
-      font-family: 'Isabella Sans', sans-serif;
+      font-family: var(--font-body);
       font-style: italic;
       font-size: clamp(13px, 2vw, 18px);
       color: rgba(251, 251, 251, 0.5);
@@ -263,7 +304,7 @@
     }
 
     .hero-meta-item .value {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: 20px;
       color: var(--cream);
       letter-spacing: 0.03em;
@@ -397,7 +438,7 @@
     }
 
     .day-name {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: clamp(20px, 4vw, 27px);
       font-weight: 400;
       color: var(--text);
@@ -451,6 +492,19 @@
       font-weight: 300;
     }
 
+    /* Dark highlighted event: the box extends past the column by its own padding,
+       so its time and title line up with the plain rows above and below. */
+    .event-item.event-highlight {
+      margin: 0 -22px;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .event-item.event-highlight {
+        margin: 0;
+      }
+    }
+
     .event-note {
       font-size: 13px;
       color: var(--text-muted);
@@ -499,7 +553,7 @@
 
     /* ── LODGING ── */
     .subsection-title {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: clamp(18px, 3vw, 23px);
       font-weight: 400;
       margin: 44px 0 14px;
@@ -535,7 +589,7 @@
     }
 
     .lodging-name {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: clamp(17px, 3vw, 21px);
       font-weight: 400;
       color: var(--text);
@@ -614,7 +668,7 @@
     .btn {
       display: inline-block;
       padding: 13px 28px;
-      font-family: 'Isabella Sans', sans-serif;
+      font-family: var(--font-body);
       font-size: 10px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
@@ -697,7 +751,7 @@
     }
 
     .cta-section h2 {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: clamp(22px, 4vw, 38px);
       font-weight: 400;
       line-height: 1.15;
@@ -1099,7 +1153,7 @@
     }
 
     .map-quicklook-title {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: 20px;
       font-weight: 400;
       color: var(--text);
@@ -1202,7 +1256,7 @@
     }
 
     .map-drawer-title {
-      font-family: 'Isabella Sans', serif;
+      font-family: var(--font-display);
       font-size: 26px;
       font-weight: 400;
       color: var(--text);
@@ -1241,7 +1295,7 @@
       border: 1px solid var(--rule);
       padding: 8px 16px;
       border-radius: 20px;
-      font-family: 'Isabella Sans', sans-serif;
+      font-family: var(--font-body);
       font-size: 11px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -1263,7 +1317,7 @@
 
   <div style="background: #0C260F; text-align: center; padding: 10px 24px;">
     <a href="https://www.spencerandjenna.com"
-      style="font-family: 'Isabella Sans', sans-serif; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(251,251,251,0.45); text-decoration: none; font-weight: 400;">←
+      style="font-family: var(--font-body); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(251,251,251,0.45); text-decoration: none; font-weight: 400;">←
       spencerandjenna.com</a>
   </div>
   <header class="hero">
@@ -1388,7 +1442,7 @@
                 <p>Get ready, take a walk, explore. Big Sur will do the rest.</p>
               </div>
             </li>
-            <li class="event-item callout callout-dark" style="margin: 0; align-items: start;">
+            <li class="event-item event-highlight callout callout-dark">
               <span class="event-time" style="color: var(--teal-light);">3:00 pm</span>
               <div class="event-desc">
                 <strong>Ceremony & Celebration</strong>
@@ -1512,7 +1566,7 @@
                   .cls-6 {
                     font-size: 17px;
                     fill: #fff;
-                    font-family: 'Isabella Sans', sans-serif;
+                    font-family: var(--font-body);
                   }
 
                   .cls-7 {
@@ -1521,13 +1575,13 @@
 
                   .cls-8 {
                     fill: #fff;
-                    font-family: 'Isabella Sans', sans-serif;
+                    font-family: var(--font-body);
                     font-size: 24px;
                     font-weight: 300;
                   }
 
                   .cls-9 {
-                    font-family: 'Isabella Sans', sans-serif;
+                    font-family: var(--font-body);
                     fill: #789904;
                     font-size: 20px;
                   }
@@ -1594,7 +1648,7 @@
                 </g>
                 <g id="dot-nepenthe" class="map-interactable">
                   <circle class="cls-1 map-dot" cx="457.33" cy="391.78" r="16" />
-                  <text class="cls-8 map-label" transform="translate(333.18 415.73)">
+                  <text class="cls-8 map-label" text-anchor="end" transform="translate(433 415.73)">
                     <tspan x="0" y="0">Nepenthe</tspan>
                   </text>
                 </g>
@@ -1614,7 +1668,7 @@
                 </g>
                 <g id="dot-pfeiffer" class="map-interactable">
                   <circle class="cls-1 map-dot" cx="333.18" cy="334.73" r="16" />
-                  <text class="cls-8 map-label" transform="translate(232.54 321.13)">
+                  <text class="cls-8 map-label" text-anchor="end" transform="translate(309 321.13)">
                     <tspan x="0" y="0">Pfeiffer</tspan>
                     <tspan x="0" y="28.8">Beach</tspan>
                   </text>
