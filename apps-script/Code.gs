@@ -10,6 +10,8 @@
  *   Responses  — written by this script, one row per guest, latest answers only
  *   Log        — written by this script, every submission ever made (history)
  *   Text list  — written by this script, every opted-in phone number (one per row)
+ *   Registry   — you maintain it (one row per gift; see README for columns)
+ *   Gifts      — written by this script, every registry claim (who, what, when)
  */
 
 const CONFIG = {
@@ -17,6 +19,8 @@ const CONFIG = {
   RESPONSES_SHEET: 'Responses',
   LOG_SHEET: 'Log',
   TEXT_LIST_SHEET: 'Text list',
+  REGISTRY_SHEET: 'Registry',
+  GIFTS_SHEET: 'Gifts',
   // RSVPs close at the end of this day, Pacific time. Leave blank to keep them open.
   DEADLINE: '2027-04-18',
   // How the deadline reads on the RSVP page.
@@ -27,6 +31,13 @@ const CONFIG = {
   // The RSVP password is NOT stored here (this file is public on GitHub). Set it in
   // Project Settings → Script Properties as RSVP_PASSWORD. Matching ignores capitals.
   PASSWORD_PROPERTY: 'RSVP_PASSWORD',
+  // Shipping address shown to guests after they claim a gift. It's a Script Property too,
+  // so it's never in this public file. Line breaks are kept.
+  ADDRESS_PROPERTY: 'SHIP_ADDRESS',
+  // Cash funds: your Venmo username (without @) and Zelle email or phone, also Script
+  // Properties. Leave either one unset to hide it.
+  VENMO_PROPERTY: 'VENMO_USERNAME',
+  ZELLE_PROPERTY: 'ZELLE',
   MAX_EMAILS: 10,
   MAX_PHONES: 4,
 };
@@ -43,6 +54,14 @@ const RESPONSE_HEADERS = [
 ];
 
 const TEXT_LIST_HEADERS = ['phone', 'household_id', 'household_name', 'updated_at'];
+
+const REGISTRY_HEADERS = ['item_id', 'name', 'store', 'link', 'price', 'image', 'wanted', 'notes', 'type'];
+const REQUIRED_REGISTRY_COLUMNS = ['item_id', 'name', 'link', 'wanted'];
+const GIFT_HEADERS = [
+  'claimed_at', 'claim_id', 'item_id', 'item_name', 'quantity', 'name', 'email', 'note',
+  'status', 'released_at', 'amount',
+];
+const TAKEN_ERROR = "Someone just claimed this one, so it's no longer available. Thank you for thinking of it!";
 
 const PASSWORD_ERROR = "That password doesn't match. Please check the one you received with your invite.";
 
@@ -62,6 +81,7 @@ function doGet(e) {
       return { ok: true };
     }
     if (params.action === 'lookup') return lookup_(params.name, params.password);
+    if (params.action === 'registry') return registry_(params.password);
     throw new UserError('Unknown request.');
   });
 }
@@ -74,6 +94,9 @@ function doPost(e) {
     } catch (err) {
       throw new UserError('Something went wrong sending your RSVP. Please try again.');
     }
+    if (payload && payload.action === 'claim') return claim_(payload);
+    if (payload && payload.action === 'release') return release_(payload);
+    if (payload && payload.action === 'contribute') return contribute_(payload);
     return submit_(payload);
   });
 }
@@ -84,7 +107,10 @@ function setup() {
   getOrCreateSheet_(CONFIG.RESPONSES_SHEET, RESPONSE_HEADERS);
   getOrCreateSheet_(CONFIG.LOG_SHEET, ['received_at', 'household_id', 'payload']);
   refreshTextList_();
+  ensureSheet_(CONFIG.REGISTRY_SHEET, REGISTRY_HEADERS);
+  getOrCreateSheet_(CONFIG.GIFTS_SHEET, GIFT_HEADERS);
   readGuests_(); // fails loudly here if the Guests tab is missing a column
+  readRegistry_(); // fails loudly here if the Registry tab is missing a column
   expectedPassword_(); // fails loudly here if RSVP_PASSWORD isn't set
 }
 
@@ -135,6 +161,71 @@ function submit_(payload) {
     lock.releaseLock();
   }
   return { ok: true, saved: rows.length };
+}
+
+/** Registry items with how many are still needed, plus the shipping address and the
+ *  ways to give to a cash fund. */
+function registry_(password) {
+  checkPassword_(password);
+  const items = registryItems(readRegistry_(), claimedCounts(readGifts_()));
+  const props = PropertiesService.getScriptProperties();
+  return {
+    ok: true,
+    items: items,
+    address: formatAddress(props.getProperty(CONFIG.ADDRESS_PROPERTY)),
+    venmo: String(props.getProperty(CONFIG.VENMO_PROPERTY) || '').trim().replace(/^@/, ''),
+    zelle: String(props.getProperty(CONFIG.ZELLE_PROPERTY) || '').trim(),
+  };
+}
+
+/** A guest letting us know they gave to a cash fund (the money itself goes by Venmo/Zelle). */
+function contribute_(payload) {
+  checkPassword_(payload.password);
+  const row = buildContributionRow(readRegistry_(), payload, new Date(), Utilities.getUuid());
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getOrCreateSheet_(CONFIG.GIFTS_SHEET, GIFT_HEADERS);
+    writeRowsAsText_(sheet, sheet.getLastRow() + 1, [row], 2);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function claim_(payload) {
+  checkPassword_(payload.password);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    // Read inside the lock so two guests can't claim the last one at the same moment.
+    const items = readRegistry_();
+    const row = buildClaimRow(items, readGifts_(), payload, new Date(), Utilities.getUuid());
+    const sheet = getOrCreateSheet_(CONFIG.GIFTS_SHEET, GIFT_HEADERS);
+    writeRowsAsText_(sheet, sheet.getLastRow() + 1, [row], 2);
+    const item = registryItems(items, claimedCounts(readGifts_())).filter(i => i.id === row[2])[0];
+    return { ok: true, claimId: row[1], quantity: row[4], item: item };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function release_(payload) {
+  checkPassword_(payload.password);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getOrCreateSheet_(CONFIG.GIFTS_SHEET, GIFT_HEADERS);
+    const gifts = sheet.getDataRange().getValues();
+    const r = findClaim(gifts, payload.claimId);
+    if (r === -1) throw new UserError("We couldn't find that reservation. Please email us and we'll sort it out.");
+    if (gifts[r][8] === 'Claimed') sheet.getRange(r + 1, 9, 1, 2).setValues([['Released', new Date()]]);
+    const item = registryItems(readRegistry_(), claimedCounts(readGifts_()))
+      .filter(i => i.id === String(gifts[r][2]))[0] || null;
+    return { ok: true, item: item };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ── Pure logic (no Google services; tested locally) ─────────────────────────
@@ -385,6 +476,125 @@ function textListRows(responseValues) {
   return rows;
 }
 
+/** Script Properties are one line, so the address is split into lines here: at each "|"
+ *  if there are any, otherwise street on the first line and city, state, ZIP on the second
+ *  ("123 Main St, Springfield, IL 62701" → "123 Main St" / "Springfield, IL 62701"). */
+function formatAddress(raw) {
+  const text = String(raw == null ? '' : raw).trim();
+  if (!text) return '';
+  if (/[|\n]/.test(text)) return text.split(/\s*[|\n]\s*/).filter(Boolean).join('\n');
+  const parts = text.split(/\s*,\s*/);
+  return parts.length < 3 ? text : parts[0] + '\n' + parts.slice(1).join(', ');
+}
+
+/** The picture for a registry row: a URL or repo path typed in the cell, or the URL
+ *  inside an =IMAGE("...") formula (which shows the photo in the Sheet too). */
+function imageFromCell(value, formula) {
+  const m = /^=\s*IMAGE\(\s*"([^"]+)"/i.exec(String(formula || ''));
+  if (m) return m[1].trim();
+  return String(value == null ? '' : value).trim();
+}
+
+/** Turns the Registry tab (header row + rows) into items, in sheet order. `formulas` is
+ *  the same range's formulas, used only to read =IMAGE() cells. */
+function parseRegistry(values, formulas) {
+  if (!values.length) return [];
+  const header = values[0].map(h => normalize(h).replace(/ /g, '_'));
+  const missing = REQUIRED_REGISTRY_COLUMNS.filter(c => header.indexOf(c) === -1);
+  if (missing.length) throw new Error('Registry tab is missing column(s): ' + missing.join(', '));
+  const cell = (row, name) => {
+    const i = header.indexOf(name);
+    return i === -1 || row[i] == null ? '' : String(row[i]).trim();
+  };
+  const imageCol = header.indexOf('image');
+  return values.slice(1)
+    .map((row, r) => ({ row: row, formulas: (formulas && formulas[r + 1]) || [] }))
+    .filter(x => cell(x.row, 'item_id') && cell(x.row, 'name'))
+    .map(x => {
+      const row = x.row;
+      const price = parseFloat(cell(row, 'price').replace(/[$,]/g, ''));
+      const wanted = parseInt(cell(row, 'wanted'), 10);
+      const isFund = /^fund/i.test(cell(row, 'type'));
+      return {
+        id: cell(row, 'item_id'),
+        type: isFund ? 'fund' : 'gift',
+        name: cell(row, 'name'),
+        store: cell(row, 'store'),
+        link: cell(row, 'link'),
+        price: isNaN(price) ? null : price,
+        image: imageCol === -1 ? '' : imageFromCell(row[imageCol], x.formulas[imageCol]),
+        wanted: wanted > 0 ? wanted : 1,
+        notes: cell(row, 'notes'),
+      };
+    });
+}
+
+/** How many of each item are claimed (released claims don't count). */
+function claimedCounts(giftValues) {
+  const counts = {};
+  giftValues.slice(1).forEach(r => {
+    if (r[8] !== 'Claimed') return;
+    const id = String(r[2]);
+    counts[id] = (counts[id] || 0) + (parseInt(r[4], 10) || 0);
+  });
+  return counts;
+}
+
+/** Items as guests see them: never who claimed or gave what, just how many gifts are still
+ *  needed. Funds never run out. */
+function registryItems(items, counts) {
+  return items.map(i => i.type === 'fund' ? Object.assign({}, i, { claimed: 0, remaining: null }) : Object.assign({}, i, {
+    claimed: Math.min(counts[i.id] || 0, i.wanted),
+    remaining: Math.max(0, i.wanted - (counts[i.id] || 0)),
+  }));
+}
+
+/** Validates a cash-fund contribution note and returns its Gifts row. */
+function buildContributionRow(items, payload, timestamp, id) {
+  const fund = items.filter(i => i.id === String(payload.itemId || '') && i.type === 'fund')[0];
+  if (!fund) throw new UserError("We couldn't find that fund. Please refresh the page and try again.");
+  const clean = (s, max) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max);
+  const name = clean(payload.name, 100);
+  if (!name) throw new UserError('Please add your name so we know who to thank.');
+  const email = clean(payload.email, 200);
+  if (email && !EMAIL_PATTERN.test(email)) {
+    throw new UserError('"' + email.slice(0, 60) + "\" doesn't look like an email address.");
+  }
+  const typed = clean(payload.amount, 20);
+  const amount = typed ? parseFloat(typed.replace(/[$,]/g, '')) : '';
+  if (typed && !(amount > 0)) throw new UserError('Please enter the amount as a number, like 50, or leave it blank.');
+  return [timestamp, id, fund.id, fund.name, '', name, email, clean(payload.note, 300), 'Given', '', amount];
+}
+
+/** Validates a claim and returns its Gifts row. */
+function buildClaimRow(items, giftValues, payload, timestamp, claimId) {
+  const item = items.filter(i => i.id === String(payload.itemId || '') && i.type !== 'fund')[0];
+  if (!item) throw new UserError("We couldn't find that gift. Please refresh the page and try again.");
+  const remaining = registryItems([item], claimedCounts(giftValues))[0].remaining;
+  if (remaining < 1) throw new UserError(TAKEN_ERROR, 'taken');
+  const quantity = parseInt(payload.quantity, 10) || 1;
+  if (quantity < 1 || quantity > remaining) {
+    throw new UserError(remaining === 1 ? 'Only 1 is still needed.' : 'Please choose between 1 and ' + remaining + '.');
+  }
+  const clean = (s, max) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max);
+  const name = clean(payload.name, 100);
+  if (!name) throw new UserError('Please add your name so we know who to thank.');
+  const email = clean(payload.email, 200);
+  if (email && !EMAIL_PATTERN.test(email)) {
+    throw new UserError('"' + email.slice(0, 60) + "\" doesn't look like an email address.");
+  }
+  return [timestamp, claimId, item.id, item.name, quantity, name, email, clean(payload.note, 300), 'Claimed', '', ''];
+}
+
+/** Row index of a claim in the Gifts tab, or -1. */
+function findClaim(giftValues, claimId) {
+  if (!claimId) return -1;
+  for (let r = 1; r < giftValues.length; r++) {
+    if (String(giftValues[r][1]) === String(claimId)) return r;
+  }
+  return -1;
+}
+
 function isOpen(now) {
   if (!CONFIG.DEADLINE) return true;
   return Utilities.formatDate(now, CONFIG.TIMEZONE, 'yyyy-MM-dd') <= CONFIG.DEADLINE;
@@ -396,6 +606,35 @@ function readGuests_() {
   const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.GUESTS_SHEET);
   if (!sheet) throw new Error('No tab named "' + CONFIG.GUESTS_SHEET + '" in this spreadsheet.');
   return parseGuests(sheet.getDataRange().getValues());
+}
+
+function readRegistry_() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.REGISTRY_SHEET);
+  if (!sheet) return [];
+  const range = sheet.getDataRange();
+  return parseRegistry(range.getValues(), range.getFormulas());
+}
+
+function readGifts_() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.GIFTS_SHEET);
+  return sheet ? sheet.getDataRange().getValues() : [GIFT_HEADERS];
+}
+
+/** Creates a tab with a header row if it doesn't exist. On an existing tab it only adds
+ *  missing columns at the end, never moving or renaming the ones you have. */
+function ensureSheet_(name, headers) {
+  const ss = SpreadsheetApp.getActive();
+  const existing = ss.getSheetByName(name);
+  if (existing) {
+    const lastCol = Math.max(existing.getLastColumn(), 1);
+    const have = existing.getRange(1, 1, 1, lastCol).getValues()[0].map(h => normalize(h).replace(/ /g, '_'));
+    const missing = headers.filter(h => have.indexOf(h) === -1);
+    if (missing.length) existing.getRange(1, have.filter(String).length + 1, 1, missing.length).setValues([missing]);
+    return;
+  }
+  const sheet = ss.insertSheet(name);
+  sheet.appendRow(headers);
+  sheet.setFrozenRows(1);
 }
 
 function readResponses_() {

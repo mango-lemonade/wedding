@@ -75,6 +75,63 @@ this repo, which is public.
 - **Lodging options** are listed in both `Code.gs` (`LODGING_OPTIONS`) and
   `rsvp/index.html` — change them together, script first.
 
+## Registry
+
+The registry page (`registry/index.html`, at `info.spencerandjenna.com/registry`) uses the
+same script and password. Guests reserve a gift on the page, then buy it from the store and
+ship it to you. Other guests see it as purchased right away, but never who bought it.
+
+**One-time setup:**
+
+1. **Shipping address.** In **Project Settings → Script Properties**, add `SHIP_ADDRESS`
+   with the address gifts should go to, on one line. Use `|` for line breaks, e.g.
+   `Spencer & Jenna | 123 Example St Apt 2 | Springfield, IL 62701`. Without any `|`,
+   the street goes on the first line and the rest on the second. Guests only see it after
+   entering the password and reserving a gift. Without it, the page asks them to email you.
+2. **Cash funds (optional).** Also in Script Properties: `VENMO_USERNAME` (without the @)
+   and/or `ZELLE` (the email or phone number your Zelle uses). Leave one out to hide it.
+3. **Run `setup` again.** It creates a **Registry** tab with the right columns (on an existing
+   one it only adds missing columns at the end) and a **Gifts** tab.
+4. **Redeploy** (Manage deployments → Edit → New version → Deploy).
+
+**Registry tab**, one row per gift or fund, in the order you want them shown:
+
+| Column | What goes in it |
+|---|---|
+| `item_id` | Any short unique ID, e.g. `R01`. Never change or reuse it once guests have reserved the gift |
+| `name` | e.g. `Le Creuset Dutch oven` |
+| `store` | e.g. `Williams Sonoma` (shown on the card and on the "Buy it at…" button) |
+| `link` | The exact product page (copy it from the browser's address bar), starting with `https://` |
+| `price` | e.g. `420` or `$420` (optional) |
+| `image` | A photo (optional, see below) |
+| `wanted` | How many you'd like, e.g. `8` for plates. Blank means 1 |
+| `notes` | Color, size, etc. (optional). Shown on the card and, under "Please choose", next to the shipping address |
+| `type` | Blank for a gift, or `fund` for a cash fund (honeymoon, home…). Funds only use `item_id`, `name`, `image` and `notes`, and appear in their own "Cash funds" section |
+
+Edits show up on the page right away, with no redeploy. To take a gift down, delete its row.
+
+**Photos**, any of these in the `image` column:
+- **An image address:** on the product page, right-click the photo → **Copy image address**,
+  and paste it.
+- **`=IMAGE("that address")`:** same thing, but the photo also shows in your Sheet.
+- **A file in this repo**, e.g. `assets/registry/oven.jpg`. This is the most reliable, since
+  stores sometimes change or block their image links.
+
+If a photo can't load, the card shows the gift's first letter instead.
+
+**Cash funds:** guests tap **Contribute**, pay by Venmo (the button opens Venmo with you and
+the fund's name filled in) or Zelle, then fill in a short "let us know" form. That adds a row
+to Gifts with status `Given` and the amount they typed (optional). The site never handles the
+money, and other guests never see who gave or how much.
+
+**Gifts tab** (written by the script): one row per reservation, with the guest's name,
+optional email and note, so it doubles as your thank-you list. A guest who changes their mind
+can release a gift from the page on the same device. The row then says `Released` and the
+gift is available again. To release one yourself, change its `status` from `Claimed` to
+`Released`.
+
+**Try it** without the Sheet at `info.spencerandjenna.com/registry/?demo`.
+
 ## Privacy
 
 The web app is public so guests don't have to sign in to Google, but every lookup and

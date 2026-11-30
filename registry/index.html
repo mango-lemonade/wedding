@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Registry · Spencer & Jenna May 2027</title>
+  <meta property="og:title" content="Registry · Spencer & Jenna May 2027">
+  <meta property="og:description" content="Our wedding registry. Spencer & Jenna, Big Sur, Memorial Day weekend 2027.">
+  <meta property="og:url" content="https://info.spencerandjenna.com/registry/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://info.spencerandjenna.com/assets/images/socialcard.JPG">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Light.woff2') format('woff2');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-LightItalic.woff2') format('woff2');
+      font-weight: 300;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-RegularItalic.woff2') format('woff2');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+
+    :root {
+      color-scheme: light;
+      /* SangBleu Sunrise everywhere (licensed to Jenna; only WOFF2 files may be committed). */
+      --font-display: 'SangBleu Sunrise', Georgia, serif;
+      --font-body: 'SangBleu Sunrise', Georgia, serif;
+      --green-dark: #0C260F;
+      --green-mid: #485B4A;
+      --cream: #FBFBFB;
+      --teal: #8DB32A;
+      --teal-light: #A8CC3A;
+      --teal-pale: rgba(141, 179, 42, 0.1);
+      --text: #1A1A1A;
+      --text-muted: #5A6B5B;
+      --rule: #D6DDD6;
+      --sand: #F2F4F0;
+      --error: #9B2C1F;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background-color: #FBFBFB !important;
+      color: #1A1A1A;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    a {
+      color: inherit;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(141, 179, 42, 0.6);
+    }
+
+    /* ── TOP BAR + HERO ── */
+    .top-bar {
+      background: var(--green-dark);
+      text-align: center;
+      padding: 10px 24px;
+    }
+
+    .top-bar a {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(251, 251, 251, 0.45);
+      text-decoration: none;
+      font-weight: 400;
+    }
+
+    .top-bar a:hover {
+      color: rgba(251, 251, 251, 0.8);
+    }
+
+    .hero {
+      background: var(--green-dark);
+      color: var(--cream);
+      text-align: center;
+      padding: 64px 28px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 30%, rgba(42, 125, 111, 0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 15% 85%, rgba(72, 91, 74, 0.35) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero>* {
+      position: relative;
+    }
+
+    .eyebrow {
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--teal);
+      display: block;
+    }
+
+    .hero .eyebrow {
+      color: var(--teal-light);
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 8vw, 72px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-style: italic;
+      font-size: clamp(13px, 2vw, 17px);
+      color: rgba(251, 251, 251, 0.6);
+      letter-spacing: 0.06em;
+    }
+
+    .hero-deadline {
+      margin-top: 22px;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--teal-light);
+    }
+
+    /* ── LAYOUT ── */
+    .page-wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 56px 28px 72px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .section-intro {
+      font-size: 15px;
+      color: #435444;
+      line-height: 1.85;
+      margin-bottom: 28px;
+    }
+
+    /* ── FORM ── */
+    .field-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 12px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-pale);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      font-family: inherit;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 500;
+      line-height: 1;
+      border-radius: 2px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: var(--green-dark);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-light);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--rule);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .btn:focus-visible,
+    .btn-link:focus-visible,
+    .pill input:focus-visible+span {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .find-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .find-row .text-input {
+      flex: 1;
+    }
+
+    .help {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.65;
+    }
+
+    .message {
+      border-radius: 3px;
+      padding: 14px 18px;
+      margin-top: 20px;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .message-error {
+      background: rgba(155, 44, 31, 0.07);
+      border-left: 3px solid var(--error);
+      color: var(--error);
+    }
+
+    .message-info {
+      background: var(--teal-pale);
+      border-left: 3px solid var(--teal);
+    }
+
+    .demo-banner {
+      background: #FFF6D6;
+      color: #5C4A00;
+      text-align: center;
+      font-size: 13px;
+      padding: 8px 16px;
+    }
+
+    footer {
+      background: var(--green-dark);
+      color: rgba(251, 251, 251, 0.45);
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    footer a {
+      color: rgba(251, 251, 251, 0.8);
+    }
+
+    footer .sign {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 48px 20px 44px;
+      }
+
+      .page-wrap {
+        padding: 40px 20px 56px;
+      }
+
+      .find-row {
+        flex-direction: column;
+      }
+
+      .actions .btn {
+        width: 100%;
+      }
+
+      .actions {
+        justify-content: center;
+      }
+    }
+    /* ── REGISTRY ── */
+    .registry-wrap {
+      max-width: 1040px;
+    }
+
+    .registry-intro {
+      max-width: 620px;
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+
+    .registry-intro .section-intro {
+      margin-bottom: 0;
+    }
+
+    .steps-row {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .steps-row b {
+      font-weight: 500;
+      color: var(--teal);
+      margin-right: 6px;
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .gift {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gift-img {
+      aspect-ratio: 1 / 1;
+      background: var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 14px;
+    }
+
+    .gift-img .placeholder {
+      font-family: var(--font-display);
+      font-size: 44px;
+      color: var(--rule);
+    }
+
+    .gift-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .gift-store {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .gift-name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    .gift-price {
+      font-size: 15px;
+    }
+
+    .gift-notes {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .gift-status {
+      font-size: 12.5px;
+      color: var(--teal);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .gift-actions {
+      margin-top: auto;
+      padding-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .gift-actions .btn {
+      width: 100%;
+    }
+
+    .gift-actions .btn-link {
+      font-size: 13px;
+      justify-self: center;
+    }
+
+    .gift.is-mine {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px var(--teal);
+    }
+
+    .gift.is-mine .gift-status {
+      color: var(--green-dark);
+    }
+
+    .gift.is-done .gift-img,
+    .gift.is-done .gift-name,
+    .gift.is-done .gift-price,
+    .gift.is-done .gift-notes {
+      opacity: 0.45;
+    }
+
+    .gift.is-done .gift-status {
+      color: var(--text-muted);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Claim dialog */
+    dialog {
+      margin: auto;   /* the reset above removes the browser's centering */
+      overflow-x: hidden;
+      border: none;
+      border-radius: 4px;
+      padding: 0;
+      width: min(480px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      color: var(--text);
+      background: var(--cream);
+      box-shadow: 0 20px 60px rgba(12, 38, 15, 0.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(12, 38, 15, 0.55);
+    }
+
+    .dialog-inner {
+      padding: 30px 30px 26px;
+    }
+
+    .dialog-inner .section-title {
+      font-size: 26px;
+    }
+
+    .field {
+      margin-top: 16px;
+    }
+
+    .field-label small {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 300;
+      font-size: 12px;
+    }
+
+    select.text-input {
+      width: auto;
+      min-width: 90px;
+    }
+
+    .details {
+      background: var(--teal-pale);
+      border-left: 3px solid var(--teal);
+      border-radius: 2px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      margin-top: 8px;
+      white-space: pre-line;
+    }
+
+    #claim-notes {
+      margin: 4px 0 4px;
+    }
+
+    .funds-intro {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .gift.is-fund .gift-img .placeholder {
+      color: var(--teal);
+      opacity: 0.5;
+    }
+
+    .fund-form {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+
+    #venmo-link {
+      display: block;
+    }
+
+    .address {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 14px 16px;
+      white-space: pre-line;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .dialog-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 26px;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .gift-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .gift-body {
+        padding: 12px 12px 14px;
+      }
+
+      .gift-name {
+        font-size: 16px;
+      }
+
+      .gift-actions .btn {
+        padding: 13px 6px;
+        letter-spacing: 0.12em;
+        line-height: 1.3;
+      }
+
+      .dialog-inner {
+        padding: 26px 20px 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="demo-banner" id="demo-banner" hidden>Demo mode: nothing is saved, and any password works.</div>
+  <div class="top-bar"><a href="../">← Wedding weekend details</a></div>
+
+  <header class="hero">
+    <span class="eyebrow">With love &amp; thanks</span>
+    <h1 class="hero-title">Registry</h1>
+    <p class="hero-sub">Spencer &amp; Jenna · Saturday, May 29, 2027 · Big Sur</p>
+  </header>
+
+  <main class="page-wrap" id="main">
+
+    <!-- Not set up yet -->
+    <section id="step-soon" hidden>
+      <h2 class="section-title">Our registry is coming soon</h2>
+      <p class="section-intro">We're still putting it together. In the meantime, everything you need to plan the
+        weekend is on <a href="../">our weekend details page</a>.</p>
+    </section>
+
+    <!-- Password -->
+    <section id="step-password" hidden>
+      <h2 class="section-title">Welcome</h2>
+      <p class="section-intro">To see our registry, please enter the password you received with your invite.</p>
+      <form id="password-form" novalidate>
+        <label class="field-label" for="password">Password</label>
+        <div class="find-row">
+          <input class="text-input" id="password" name="password" type="password" autocomplete="current-password"
+            required>
+          <button class="btn btn-primary" id="password-btn" type="submit">Continue</button>
+        </div>
+        <div class="message message-error" id="password-error" role="alert" hidden></div>
+      </form>
+    </section>
+
+    <!-- Registry -->
+    <section id="step-list" hidden>
+      <div class="registry-intro">
+        <h2 class="section-title">Your presence is the greatest gift</h2>
+        <p class="section-intro">If you'd like to give something more, here are a few things we'd love. Reserve a gift
+          here first so nobody doubles up, then order it from the store and have it shipped to us.</p>
+        <div class="steps-row">
+          <span><b>1</b>Reserve it here</span>
+          <span><b>2</b>Buy it from the store</span>
+          <span><b>3</b>Ship it to us</span>
+        </div>
+      </div>
+      <div class="message message-error" id="list-error" role="alert" hidden></div>
+      <p class="empty" id="list-loading">Loading our registry…</p>
+      <p class="empty" id="list-empty" hidden>We're still adding gifts. Please check back soon!</p>
+      <div class="gift-grid" id="gift-grid"></div>
+
+      <div id="funds" hidden>
+        <div class="registry-intro funds-intro">
+          <h2 class="section-title">Cash funds</h2>
+          <p class="section-intro">Prefer to give toward something bigger? Send any amount by Venmo or Zelle, then let us
+            know so we can thank you.</p>
+        </div>
+        <div class="gift-grid" id="fund-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" type="button" id="dialog-close" aria-label="Close">×</button>
+
+    <!-- Reserve -->
+    <form class="dialog-inner" id="claim-form" novalidate>
+      <span class="eyebrow" style="margin-bottom: 8px;">Reserve this gift</span>
+      <h2 class="section-title" id="dialog-title"></h2>
+      <p class="help" id="claim-sub" style="margin-top: 0;"></p>
+      <div class="details" id="claim-notes" hidden></div>
+      <div class="field" id="qty-field" hidden>
+        <label class="field-label" for="claim-qty">How many?</label>
+        <select class="text-input" id="claim-qty"></select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="claim-name">Your name</label>
+        <input class="text-input" id="claim-name" type="text" autocomplete="name" maxlength="100"
+          placeholder="So we know who to thank">
+      </div>
+      <div class="field">
+        <label class="field-label" for="claim-email">Email <small>(optional)</small></label>
+        <input class="text-input" id="claim-email" type="email" autocomplete="email" maxlength="200"
+          placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label class="field-label" for="claim-note">Note for us <small>(optional)</small></label>
+        <input class="text-input" id="claim-note" type="text" maxlength="300">
+      </div>
+      <div class="message message-error" id="claim-error" role="alert" hidden></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="claim-btn" type="submit">Reserve it</button>
+        <button class="btn-link" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+
+    <!-- Reserved: buy and ship -->
+    <section class="dialog-inner" id="claimed-view" hidden>
+      <span class="eyebrow" style="margin-bottom: 8px;">It's reserved for you</span>
+      <h2 class="section-title" id="claimed-title"></h2>
+      <p class="help" style="margin-top: 0;">Thank you! Now order it from the store and choose this shipping
+        address at checkout.</p>
+      <div class="field" id="claimed-notes-field" hidden>
+        <span class="field-label">Please choose</span>
+        <div class="details" id="claimed-notes"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">Ship to</span>
+        <div class="address" id="claimed-address"></div>
+        <button class="btn-link" type="button" id="copy-address" style="font-size: 13px; margin-top: 8px;">Copy
+          address</button>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" id="buy-link" target="_blank" rel="noopener">Buy it</a>
+        <button class="btn-link" type="button" data-close>Done</button>
+      </div>
+      <p class="help">Changed your mind? You can release it from this page on this device, or email us.</p>
+    </section>
+
+    <!-- Cash fund -->
+    <section class="dialog-inner" id="fund-view" hidden>
+      <span class="eyebrow" style="margin-bottom: 8px;">Contribute</span>
+      <h2 class="section-title" id="fund-title"></h2>
+      <p class="help" id="fund-notes" style="margin-top: 0;"></p>
+
+      <div class="field" id="pay-venmo" hidden>
+        <span class="field-label">Venmo</span>
+        <a class="btn btn-primary" id="venmo-link" target="_blank" rel="noopener">Pay with Venmo</a>
+        <p class="help" id="venmo-handle" style="margin-top: 6px;"></p>
+      </div>
+      <div class="field" id="pay-zelle" hidden>
+        <span class="field-label">Zelle</span>
+        <div class="address" id="zelle-to"></div>
+        <button class="btn-link" type="button" id="copy-zelle" style="font-size: 13px; margin-top: 8px;">Copy</button>
+        <p class="help" style="margin-top: 4px;">Send it from your bank's app using Zelle.</p>
+      </div>
+      <p class="help" id="pay-none" hidden>Email us at spencerandjenna27@gmail.com and we'll share how to send it.</p>
+
+      <form id="fund-form" class="fund-form" novalidate>
+        <span class="field-label" style="margin-bottom: 0;">Let us know you gave, so we can thank you</span>
+        <div class="field">
+          <label class="field-label" for="fund-name">Your name</label>
+          <input class="text-input" id="fund-name" type="text" autocomplete="name" maxlength="100">
+        </div>
+        <div class="field">
+          <label class="field-label" for="fund-amount">Amount <small>(optional)</small></label>
+          <input class="text-input" id="fund-amount" type="text" inputmode="decimal" maxlength="20" placeholder="$">
+        </div>
+        <div class="field">
+          <label class="field-label" for="fund-email">Email <small>(optional)</small></label>
+          <input class="text-input" id="fund-email" type="email" autocomplete="email" maxlength="200">
+        </div>
+        <div class="field">
+          <label class="field-label" for="fund-note">Note for us <small>(optional)</small></label>
+          <input class="text-input" id="fund-note" type="text" maxlength="300">
+        </div>
+        <div class="message message-error" id="fund-error" role="alert" hidden></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="fund-btn" type="submit">Send</button>
+          <button class="btn-link" type="button" data-close>Close</button>
+        </div>
+      </form>
+      <div id="fund-thanks" hidden>
+        <div class="message message-info" id="fund-thanks-text"></div>
+        <div class="actions"><button class="btn btn-secondary" type="button" data-close>Done</button></div>
+      </div>
+    </section>
+  </dialog>
+
+  <footer>
+    Questions? Email us at <a href="mailto:spencerandjenna27@gmail.com">spencerandjenna27@gmail.com</a>
+    <span class="sign">Spencer &amp; Jenna · Big Sur · 2027</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Same Apps Script web app as the RSVP page.
+      const ENDPOINT = 'https://script.google.com/macros/s/AKfycbywmDiqSZmBPuzPbeswOyGCtiEpKBtHPpqYSSU9E0BK-uoG2qWYhINrALiYLAdO0W1J/exec';
+      const DEMO = new URLSearchParams(location.search).has('demo');
+      const PASSWORD_KEY = 'sj-rsvp-password';       // shared with the RSVP page
+      const CLAIMS_KEY = 'sj-registry-claims';       // gifts reserved on this device
+      const CONTACT = 'spencerandjenna27@gmail.com';
+
+      const $ = id => document.getElementById(id);
+      const steps = ['step-soon', 'step-password', 'step-list'];
+      let password = '';
+      let items = [];
+      let address = '';
+      let pay = { venmo: '', zelle: '' };   // ways to give to a cash fund
+      let active = null;   // item open in the dialog
+
+      const store = {
+        get(key, fallback) {
+          try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+        },
+        set(key, value) {
+          try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+        },
+      };
+      try { password = localStorage.getItem(PASSWORD_KEY) || ''; } catch (e) { }
+      function rememberPassword(pw) {
+        password = pw;
+        try { pw ? localStorage.setItem(PASSWORD_KEY, pw) : localStorage.removeItem(PASSWORD_KEY); } catch (e) { }
+      }
+      const myClaims = () => store.get(CLAIMS_KEY, []);
+      const myClaimsFor = id => myClaims().filter(c => c.itemId === id);
+      function saveClaim(c) { store.set(CLAIMS_KEY, myClaims().concat([c])); }
+      function forgetClaim(claimId) { store.set(CLAIMS_KEY, myClaims().filter(c => c.claimId !== claimId)); }
+
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        Object.entries(attrs || {}).forEach(([k, v]) => {
+          if (v === false || v == null) return;
+          if (k === 'text') node.textContent = v;
+          else node.setAttribute(k, v === true ? '' : v);
+        });
+        (children || []).forEach(c => c != null && node.append(c));
+        return node;
+      }
+
+      function show(step, focusEl) {
+        steps.forEach(s => { $(s).hidden = s !== step; });
+        $('main').classList.toggle('registry-wrap', step === 'step-list');
+        if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 50);
+      }
+
+      function showError(box, msg) {
+        box.textContent = msg;
+        box.hidden = !msg;
+      }
+
+      const money = n => n == null ? '' : '$' + n.toLocaleString('en-US', {
+        minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2,
+      });
+      const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+      const imageUrl = u => !u ? null : /^https?:\/\//i.test(u) ? u : '../' + u.replace(/^\/+/, '');
+
+      // ── API ────────────────────────────────────────────────────────────────
+      const api = DEMO ? demoApi() : {
+        auth: pw => get({ action: 'auth', password: pw }),
+        list: () => get({ action: 'registry', password: password }),
+        claim: body => post(Object.assign({ action: 'claim' }, body)),
+        release: claimId => post({ action: 'release', claimId: claimId }),
+        contribute: body => post(Object.assign({ action: 'contribute' }, body)),
+      };
+
+      function get(params) {
+        return fetch(ENDPOINT + '?' + new URLSearchParams(params)).then(parse);
+      }
+
+      function post(body) {
+        return fetch(ENDPOINT, {
+          method: 'POST',
+          // text/plain keeps this a "simple" request so Apps Script needn't answer a CORS preflight
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ password: password }, body)),
+        }).then(parse);
+      }
+
+      function parse(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json().then(body => {
+          if (!body.ok) throw Object.assign(new Error(body.error), { userMessage: body.error, code: body.code });
+          return body;
+        });
+      }
+
+      const NETWORK_ERROR = "We couldn't reach our registry. Please check your connection and try again, or email us at " + CONTACT + '.';
+      const messageFor = err => err.userMessage || NETWORK_ERROR;
+
+      function handleError(err, box) {
+        if (err.code === 'password') {
+          rememberPassword('');
+          if ($('dialog').open) $('dialog').close();
+          showError($('password-error'), err.userMessage);
+          show('step-password', $('password'));
+        } else {
+          showError(box, messageFor(err));
+        }
+      }
+
+      // ── Password ───────────────────────────────────────────────────────────
+      $('password-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const pw = $('password').value.trim();
+        const err = $('password-error');
+        if (!pw) return showError(err, 'Please enter the password.');
+        const btn = $('password-btn');
+        btn.disabled = true;
+        btn.textContent = 'Checking…';
+        api.auth(pw).then(() => {
+          rememberPassword(pw);
+          showError(err, '');
+          openList();
+        }).catch(e2 => showError(err, messageFor(e2))).finally(() => {
+          btn.disabled = false;
+          btn.textContent = 'Continue';
+        });
+      });
+      $('password').addEventListener('input', () => showError($('password-error'), ''));
+
+      // ── List ───────────────────────────────────────────────────────────────
+      function openList() {
+        show('step-list');
+        $('list-loading').hidden = false;
+        api.list().then(res => {
+          items = res.items || [];
+          address = res.address || '';
+          pay = { venmo: res.venmo || '', zelle: res.zelle || '' };
+          renderList();
+        }).catch(err => handleError(err, $('list-error'))).finally(() => { $('list-loading').hidden = true; });
+      }
+
+      function statusText(item, mine) {
+        const mineQty = mine.reduce((n, c) => n + (c.quantity || 1), 0);
+        if (mineQty) return "You're getting this" + (mineQty > 1 ? ' (' + mineQty + ')' : '');
+        if (item.remaining < 1) return 'Purchased — thank you!';
+        if (item.wanted > 1) return item.remaining + ' of ' + item.wanted + ' still needed';
+        return '';
+      }
+
+      function renderList() {
+        const gifts = items.filter(i => i.type !== 'fund');
+        const funds = items.filter(i => i.type === 'fund');
+        $('list-empty').hidden = items.length > 0;
+        // Still-needed gifts first, then ones that are all spoken for; sheet order within each.
+        const ordered = gifts.filter(i => i.remaining > 0 || myClaimsFor(i.id).length)
+          .concat(gifts.filter(i => i.remaining < 1 && !myClaimsFor(i.id).length));
+        $('gift-grid').replaceChildren(...ordered.map(renderGift));
+        $('funds').hidden = !funds.length;
+        $('fund-grid').replaceChildren(...funds.map(renderFund));
+        // With only funds, skip the gifts' "reserve, buy, ship" intro spacing.
+        $('funds').querySelector('.funds-intro').style.borderTop = gifts.length ? '' : 'none';
+      }
+
+      // The photo, or the item's first letter if there's none or it fails to load.
+      function giftImage(item) {
+        const box = el('div', { class: 'gift-img' });
+        const letter = () => el('span', { class: 'placeholder', text: item.name.charAt(0), 'aria-hidden': 'true' });
+        const src = imageUrl(item.image);
+        if (!src) {
+          box.append(letter());
+          return box;
+        }
+        const img = el('img', { src: src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+        img.addEventListener('error', () => img.replaceWith(letter()));
+        box.append(img);
+        return box;
+      }
+
+      function renderFund(item) {
+        const btn = el('button', { class: 'btn btn-primary', type: 'button', text: 'Contribute' });
+        btn.addEventListener('click', () => openFund(item));
+        return el('article', { class: 'gift is-fund' }, [
+          giftImage(item),
+          el('div', { class: 'gift-body' }, [
+            el('h3', { class: 'gift-name', text: item.name }),
+            item.notes ? el('span', { class: 'gift-notes', text: item.notes }) : null,
+            el('div', { class: 'gift-actions' }, [btn]),
+          ]),
+        ]);
+      }
+
+      function renderGift(item) {
+        const mine = myClaimsFor(item.id);
+        const done = item.remaining < 1 && !mine.length;
+        const actions = el('div', { class: 'gift-actions' });
+        if (mine.length) {
+          const view = el('button', { class: 'btn btn-primary', type: 'button', text: 'Buy & ship' });
+          view.addEventListener('click', () => openClaimed(item));
+          const release = el('button', { class: 'btn-link', type: 'button', text: 'Release it' });
+          release.addEventListener('click', () => releaseMine(item, mine));
+          actions.append(view, release);
+        }
+        if (item.remaining > 0) {
+          const btn = el('button', {
+            class: mine.length ? 'btn btn-secondary' : 'btn btn-primary', type: 'button',
+            text: mine.length ? 'Reserve another' : "I'll get this",
+          });
+          btn.addEventListener('click', () => openClaim(item));
+          actions.prepend(btn);
+        }
+        const status = statusText(item, mine);
+        return el('article', { class: 'gift' + (mine.length ? ' is-mine' : '') + (done ? ' is-done' : '') }, [
+          giftImage(item),
+          el('div', { class: 'gift-body' }, [
+            item.store ? el('span', { class: 'gift-store', text: item.store }) : null,
+            el('h3', { class: 'gift-name', text: item.name }),
+            item.price != null ? el('span', { class: 'gift-price', text: money(item.price) }) : null,
+            item.notes ? el('span', { class: 'gift-notes', text: item.notes }) : null,
+            status ? el('span', { class: 'gift-status', text: status }) : null,
+            actions,
+          ]),
+        ]);
+      }
+
+      function updateItem(updated) {
+        if (!updated) return;
+        items = items.map(i => i.id === updated.id ? updated : i);
+        renderList();
+      }
+
+      // ── Dialog ─────────────────────────────────────────────────────────────
+      function showView(id) {
+        ['claim-form', 'claimed-view', 'fund-view'].forEach(v => { $(v).hidden = v !== id; });
+        if (!$('dialog').open) $('dialog').showModal();
+      }
+
+      // ── Reserve ────────────────────────────────────────────────────────────
+      function openClaim(item) {
+        active = item;
+        $('dialog-title').textContent = item.name;
+        $('claim-sub').textContent = [item.store, money(item.price)].filter(Boolean).join(' · ');
+        $('claim-notes').textContent = item.notes;
+        $('claim-notes').hidden = !item.notes;
+        $('qty-field').hidden = item.remaining < 2;
+        $('claim-qty').replaceChildren(...Array.from({ length: item.remaining }, (_, k) =>
+          el('option', { value: k + 1, text: String(k + 1) })));
+        const saved = store.get('sj-registry-guest', {});
+        $('claim-name').value = saved.name || '';
+        $('claim-email').value = saved.email || '';
+        $('claim-note').value = '';
+        showError($('claim-error'), '');
+        showView('claim-form');
+        ($('claim-name').value ? $('claim-btn') : $('claim-name')).focus();
+      }
+
+      $('claim-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = $('claim-error');
+        const name = $('claim-name').value.trim();
+        if (!name) return showError(err, 'Please add your name so we know who to thank.');
+        const email = $('claim-email').value.trim();
+        if (email && !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email)) {
+          return showError(err, '"' + email + '" doesn\'t look like an email address.');
+        }
+        const quantity = $('qty-field').hidden ? 1 : parseInt($('claim-qty').value, 10);
+        store.set('sj-registry-guest', { name: name, email: email });
+        const btn = $('claim-btn');
+        btn.disabled = true;
+        btn.textContent = 'Reserving…';
+        api.claim({ itemId: active.id, quantity: quantity, name: name, email: email, note: $('claim-note').value.trim() })
+          .then(res => {
+            saveClaim({ claimId: res.claimId, itemId: active.id, quantity: res.quantity || quantity });
+            updateItem(res.item);
+            openClaimed(res.item || active);
+          })
+          .catch(e2 => {
+            handleError(e2, err);
+            // Someone else got there first: refresh so the grid shows it as taken.
+            if (e2.code === 'taken') api.list().then(r => { items = r.items || []; renderList(); }).catch(() => { });
+          })
+          .finally(() => {
+            btn.disabled = false;
+            btn.textContent = 'Reserve it';
+          });
+      });
+
+      function openClaimed(item) {
+        active = item;
+        $('claimed-title').textContent = item.name;
+        $('claimed-notes').textContent = item.notes;
+        $('claimed-notes-field').hidden = !item.notes;
+        $('claimed-address').textContent = address || 'Email us at ' + CONTACT + ' for our shipping address.';
+        $('copy-address').hidden = !address;
+        const link = safeUrl(item.link);
+        $('buy-link').hidden = !link;
+        if (link) $('buy-link').href = link;
+        $('buy-link').textContent = item.store ? 'Buy it at ' + item.store : 'Buy it';
+        showView('claimed-view');
+        $('buy-link').focus();
+      }
+
+      $('copy-address').addEventListener('click', () => {
+        const btn = $('copy-address');
+        navigator.clipboard.writeText(address).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy address'; }, 2000);
+        }).catch(() => { btn.textContent = 'Select the address above to copy it'; });
+      });
+
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $('dialog').close()));
+      $('dialog-close').addEventListener('click', () => $('dialog').close());
+      $('dialog').addEventListener('click', e => { if (e.target === $('dialog')) $('dialog').close(); });
+
+      // ── Cash funds ─────────────────────────────────────────────────────────
+      function openFund(item) {
+        active = item;
+        $('fund-title').textContent = item.name;
+        $('fund-notes').textContent = item.notes;
+        $('fund-notes').hidden = !item.notes;
+        $('pay-venmo').hidden = !pay.venmo;
+        if (pay.venmo) {
+          // Opens the Venmo app on phones (or venmo.com) with us and a note filled in.
+          $('venmo-link').href = 'https://venmo.com/?txn=pay&audience=private&recipients=' +
+            encodeURIComponent(pay.venmo) + '&note=' + encodeURIComponent(item.name + ' 💚');
+          $('venmo-handle').textContent = 'To @' + pay.venmo;
+        }
+        $('pay-zelle').hidden = !pay.zelle;
+        $('zelle-to').textContent = pay.zelle;
+        $('pay-none').hidden = !!(pay.venmo || pay.zelle);
+        const saved = store.get('sj-registry-guest', {});
+        $('fund-name').value = saved.name || '';
+        $('fund-email').value = saved.email || '';
+        $('fund-amount').value = '';
+        $('fund-note').value = '';
+        showError($('fund-error'), '');
+        $('fund-form').hidden = false;
+        $('fund-thanks').hidden = true;
+        showView('fund-view');
+        ($('venmo-link').offsetParent ? $('venmo-link') : $('fund-name')).focus();
+      }
+
+      $('fund-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = $('fund-error');
+        const name = $('fund-name').value.trim();
+        if (!name) return showError(err, 'Please add your name so we know who to thank.');
+        const email = $('fund-email').value.trim();
+        if (email && !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email)) {
+          return showError(err, '"' + email + '" doesn\'t look like an email address.');
+        }
+        const amount = $('fund-amount').value.trim();
+        if (amount && !(parseFloat(amount.replace(/[$,]/g, '')) > 0)) {
+          return showError(err, 'Please enter the amount as a number, like 50, or leave it blank.');
+        }
+        store.set('sj-registry-guest', { name: name, email: email });
+        const btn = $('fund-btn');
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        api.contribute({ itemId: active.id, name: name, email: email, amount: amount, note: $('fund-note').value.trim() })
+          .then(() => {
+            $('fund-thanks-text').textContent = 'Thank you, ' + name.split(' ')[0] + '! Your gift toward ' +
+              active.name + ' means so much to us.';
+            $('fund-form').hidden = true;
+            $('fund-thanks').hidden = false;
+          })
+          .catch(e2 => handleError(e2, err))
+          .finally(() => {
+            btn.disabled = false;
+            btn.textContent = 'Send';
+          });
+      });
+
+      $('copy-zelle').addEventListener('click', () => {
+        const btn = $('copy-zelle');
+        navigator.clipboard.writeText(pay.zelle).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        }).catch(() => { btn.textContent = 'Select it above to copy'; });
+      });
+
+      // ── Release ────────────────────────────────────────────────────────────
+      function releaseMine(item, mine) {
+        if (!confirm('Release "' + item.name + '" so someone else can get it?')) return;
+        $('list-error').hidden = true;
+        // Release every reservation of this item made on this device.
+        mine.reduce((p, c) => p.then(() => api.release(c.claimId).then(res => {
+          forgetClaim(c.claimId);
+          if (res.item) items = items.map(i => i.id === res.item.id ? res.item : i);
+        })), Promise.resolve())
+          .then(renderList)
+          .catch(err => { renderList(); handleError(err, $('list-error')); });
+      }
+
+      // ── Demo data (only with ?demo in the URL) ─────────────────────────────
+      function demoApi() {
+        const sample = [
+          { id: 'D1', name: 'Enameled Dutch oven', store: 'Williams Sonoma', link: 'https://www.williams-sonoma.com/', price: 420, image: '', wanted: 1, notes: 'Color: Sage', claimed: 0 },
+          { id: 'D2', name: 'Stoneware dinner plates', store: 'Crate & Barrel', link: 'https://www.crateandbarrel.com/', price: 18, image: '', wanted: 8, notes: '', claimed: 3 },
+          { id: 'D3', name: 'Linen sheet set, queen', store: 'Parachute', link: 'https://www.parachutehome.com/', price: 289, image: '', wanted: 1, notes: 'Color: Bone', claimed: 1 },
+          { id: 'D4', name: 'Hiking daypacks (pair)', store: 'REI', link: 'https://www.rei.com/', price: 129.95, image: '', wanted: 1, notes: '', claimed: 0 },
+          { id: 'F1', type: 'fund', name: 'Honeymoon fund', store: '', link: '', price: null, image: '', wanted: 1, notes: 'Two weeks on the coast of Portugal.', claimed: 0 },
+          { id: 'F2', type: 'fund', name: 'Our first home', store: '', link: '', price: null, image: '', wanted: 1, notes: '', claimed: 0 },
+        ];
+        const view = i => Object.assign({ type: 'gift' }, i, { remaining: i.type === 'fund' ? null : Math.max(0, i.wanted - i.claimed) });
+        const claims = {};
+        const wait = v => new Promise(r => setTimeout(() => r(v), 400));
+        const fail = msg => new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(msg), { userMessage: msg })), 400));
+        return {
+          auth: () => wait({ ok: true }),
+          list: () => wait({ ok: true, items: sample.map(view), address: 'Spencer & Jenna\n123 Example Street\nLos Angeles, CA 90000', venmo: 'example-venmo', zelle: 'gifts@example.com' }),
+          contribute: () => wait({ ok: true }),
+          claim: b => {
+            const i = sample.find(x => x.id === b.itemId);
+            if (view(i).remaining < b.quantity) return fail("Someone just claimed this one, so it's no longer available. Thank you for thinking of it!");
+            i.claimed += b.quantity;
+            const id = 'demo-' + Date.now();
+            claims[id] = { itemId: i.id, quantity: b.quantity };
+            return wait({ ok: true, claimId: id, quantity: b.quantity, item: view(i) });
+          },
+          release: id => {
+            const c = claims[id];
+            if (!c) return wait({ ok: true, item: null });
+            const i = sample.find(x => x.id === c.itemId);
+            i.claimed -= c.quantity;
+            delete claims[id];
+            return wait({ ok: true, item: view(i) });
+          },
+        };
+      }
+
+      // ── Start ──────────────────────────────────────────────────────────────
+      if (!ENDPOINT && !DEMO) return show('step-soon');
+      $('demo-banner').hidden = !DEMO;
+      if (DEMO) store.set(CLAIMS_KEY, null);   // demo reservations don't survive a reload
+      if (password) openList();
+      else show('step-password');
+    })();
+  </script>
+</body>
+
+</html>
