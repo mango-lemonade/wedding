@@ -6,6 +6,13 @@
   <meta name="color-scheme" content="light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
+  <!-- Hidden until the registry is ready: visitors go home unless ?demo or ?preview is in the URL. -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (!q.has('demo') && !q.has('preview')) location.replace('../');
+    })();
+  </script>
   <title>Registry · Spencer & Jenna May 2027</title>
   <meta property="og:title" content="Registry · Spencer & Jenna May 2027">
   <meta property="og:description" content="Our wedding registry. Spencer & Jenna, Big Sur, Memorial Day weekend 2027.">
