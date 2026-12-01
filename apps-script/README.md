@@ -65,15 +65,39 @@ this repo, which is public.
 - **Deadline:** `DEADLINE` and `DEADLINE_LABEL` at the top of the script (currently
   `'2027-04-18'` / `'Sunday, April 18, 2027'`). RSVPs close at the end of that day,
   Pacific time, and the page shows "Please reply by …".
-- **Changing the script later:** after saving, go to **Deploy → Manage deployments →
-  ✏️ Edit → Version: New version → Deploy**. This keeps the same URL. (Creating a *new
-  deployment* instead would give a new URL and the page would stop working.)
+- **Changing the script later:** see [Updating the script](#updating-the-script) below.
 - **Testing:** add a fake household to Guests (e.g. `H99`, `Test Guest`, `SENT`), RSVP as
   them, then delete that row and its rows in Responses. You can also try the page without
   the Sheet at `info.spencerandjenna.com/rsvp/?demo` — nothing is saved in demo mode and any
   password works there.
 - **Lodging options** are listed in both `Code.gs` (`LODGING_OPTIONS`) and
   `rsvp/index.html` — change them together, script first.
+
+## Updating the script
+
+`Code.gs` is uploaded with Google's [clasp](https://github.com/google/clasp) tool instead of
+copy and paste. From this folder, run:
+
+```
+deploy.cmd "What changed"
+```
+
+It uploads `Code.gs` and publishes it as a new version of the existing deployment, so the
+URL stays the same. (Creating a *new deployment* in the editor would give a new URL and the
+pages would stop working.) If a change adds tabs or columns, also run **`setup`** once in the
+Apps Script editor afterwards.
+
+**One-time setup on a new computer:**
+1. Turn on **Google Apps Script API** at script.google.com/home/usersettings.
+2. `npm.cmd install -g @google/clasp`, then `clasp.cmd login` with the account that owns the
+   Sheet. (The `.cmd` names work even when PowerShell blocks scripts.)
+3. In this folder, create `.clasp.json` containing
+   `{ "scriptId": "<Script ID>", "rootDir": "." }` (Script ID: editor → Project Settings → IDs)
+   and `.deployment-id` containing the web app's Deployment ID (Deploy → Manage deployments).
+   Both files are git-ignored, so the IDs stay out of this public repo.
+
+Without clasp, the old way still works: paste `Code.gs` into the editor, save, then
+**Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**.
 
 ## Registry
 
@@ -90,9 +114,9 @@ ship it to you. Other guests see it as purchased right away, but never who bough
    entering the password and reserving a gift. Without it, the page asks them to email you.
 2. **Cash funds (optional).** Also in Script Properties: `VENMO_USERNAME` (without the @)
    and/or `ZELLE` (the email or phone number your Zelle uses). Leave one out to hide it.
-3. **Run `setup` again.** It creates a **Registry** tab with the right columns (on an existing
-   one it only adds missing columns at the end) and a **Gifts** tab.
-4. **Redeploy** (Manage deployments → Edit → New version → Deploy).
+3. **Run `setup` again.** It creates the **Registry**, **Sections** and **Gifts** tabs with the
+   right columns. On a tab you already have, it only adds missing columns at the end.
+4. **Redeploy** (see [Updating the script](#updating-the-script)).
 
 **Registry tab**, one row per gift or fund, in the order you want them shown:
 
@@ -106,9 +130,28 @@ ship it to you. Other guests see it as purchased right away, but never who bough
 | `image` | A photo (optional, see below) |
 | `wanted` | How many you'd like, e.g. `8` for plates. Blank means 1 |
 | `notes` | Color, size, etc. (optional). Shown on the card and, under "Please choose", next to the shipping address |
-| `type` | Blank for a gift, or `fund` for a cash fund (honeymoon, home…). Funds only use `item_id`, `name`, `image` and `notes`, and appear in their own "Cash funds" section |
+| `type` | Blank for a gift, or `fund` for a cash fund (honeymoon, home…). Funds only use `item_id`, `name`, `image`, `notes`, `category` and `description` |
+| `category` | The section it goes in, e.g. `Camping`, `Cooking`, `Cash funds`. Blank puts gifts under **Gifts** and funds under **Cash funds** |
+| `description` | A sentence on why you want it (optional), shown in italics on the card |
 
 Edits show up on the page right away, with no redeploy. To take a gift down, delete its row.
+
+**Sections tab**, one row per category, in the order you want the sections shown:
+
+| Column | What goes in it |
+|---|---|
+| `category` | Exactly as you typed it in the Registry tab's `category` (capitals don't matter) |
+| `description` | A line or two introducing the section (optional) |
+| `image` | A photo of you two for the section (optional), same options as gift photos below |
+
+A category used in the Registry tab but missing here still gets a section, after the listed
+ones, with just its name. Sections with no gifts are hidden, so you can set them up ahead of
+time. A section that has cash funds also says how to send money by Venmo or Zelle. With two or
+more sections, buttons at the top jump to each one.
+
+For your own photos, a file in this repo works best (e.g. `assets/registry/sections/camping.jpg`,
+landscape, about 1600 px wide). The repo is public, so only use photos you're happy for anyone
+to see. Google Photos and Google Drive share links don't work as image addresses.
 
 **Photos**, any of these in the `image` column:
 - **An image address:** on the product page, right-click the photo → **Copy image address**,
@@ -117,7 +160,8 @@ Edits show up on the page right away, with no redeploy. To take a gift down, del
 - **A file in this repo**, e.g. `assets/registry/oven.jpg`. This is the most reliable, since
   stores sometimes change or block their image links.
 
-If a photo can't load, the card shows the gift's first letter instead.
+If a photo can't load, the card shows the gift's first letter instead, and a section just
+leaves its photo out.
 
 **Cash funds:** guests tap **Contribute**, pay by Venmo (the button opens Venmo with you and
 the fund's name filled in) or Zelle, then fill in a short "let us know" form. That adds a row

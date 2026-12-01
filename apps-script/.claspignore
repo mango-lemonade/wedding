@@ -1,0 +1,5 @@
+README.md
+.clasp.json
+.claspignore
+.deployment-id
+deploy.cmd

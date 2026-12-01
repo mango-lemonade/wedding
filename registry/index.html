@@ -536,7 +536,8 @@
     .gift.is-done .gift-img,
     .gift.is-done .gift-name,
     .gift.is-done .gift-price,
-    .gift.is-done .gift-notes {
+    .gift.is-done .gift-notes,
+    .gift.is-done .gift-desc {
       opacity: 0.45;
     }
 
@@ -606,10 +607,95 @@
       margin: 4px 0 4px;
     }
 
-    .funds-intro {
-      margin-top: 64px;
-      padding-top: 48px;
+    .section-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: -8px auto 48px;
+    }
+
+    .section-nav a {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--teal);
+      text-decoration: none;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: #fff;
+    }
+
+    .section-nav a:hover {
+      border-color: var(--teal);
+    }
+
+    .reg-section {
+      scroll-margin-top: 24px;
+    }
+
+    .reg-section + .reg-section {
+      margin-top: 72px;
+      padding-top: 56px;
       border-top: 1px solid var(--rule);
+    }
+
+    .sec-head {
+      max-width: 620px;
+      margin: 0 auto 36px;
+      text-align: center;
+    }
+
+    .sec-head .section-intro {
+      margin-bottom: 0;
+      white-space: pre-line;
+    }
+
+    .sec-head .sec-pay {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .sec-head.has-photo {
+      max-width: none;
+      display: grid;
+      grid-template-columns: 6fr 5fr;
+      gap: 48px;
+      align-items: center;
+      text-align: left;
+      margin-bottom: 44px;
+    }
+
+    .reg-section:nth-of-type(even) .sec-head.has-photo {
+      grid-template-columns: 5fr 6fr;
+    }
+
+    .reg-section:nth-of-type(even) .sec-head.has-photo .sec-photo {
+      order: 2;
+    }
+
+    .sec-photo {
+      aspect-ratio: 4 / 3;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--sand);
+    }
+
+    .sec-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gift-desc {
+      font-style: italic;
+      font-size: 14.5px;
+      line-height: 1.5;
+      margin-top: 2px;
     }
 
     .gift.is-fund .gift-img .placeholder {
@@ -674,6 +760,34 @@
       .dialog-inner {
         padding: 26px 20px 22px;
       }
+
+      .gift-desc {
+        font-size: 13.5px;
+      }
+
+      .section-nav {
+        margin-bottom: 36px;
+      }
+
+      .sec-head.has-photo,
+      .reg-section:nth-of-type(even) .sec-head.has-photo {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        text-align: center;
+      }
+
+      .reg-section:nth-of-type(even) .sec-head.has-photo .sec-photo {
+        order: 0;
+      }
+
+      .sec-photo {
+        aspect-ratio: 3 / 2;
+      }
+
+      .reg-section + .reg-section {
+        margin-top: 52px;
+        padding-top: 40px;
+      }
     }
   </style>
 </head>
@@ -727,16 +841,8 @@
       <div class="message message-error" id="list-error" role="alert" hidden></div>
       <p class="empty" id="list-loading">Loading our registry…</p>
       <p class="empty" id="list-empty" hidden>We're still adding gifts. Please check back soon!</p>
-      <div class="gift-grid" id="gift-grid"></div>
-
-      <div id="funds" hidden>
-        <div class="registry-intro funds-intro">
-          <h2 class="section-title">Cash funds</h2>
-          <p class="section-intro">Prefer to give toward something bigger? Send any amount by Venmo or Zelle, then let us
-            know so we can thank you.</p>
-        </div>
-        <div class="gift-grid" id="fund-grid"></div>
-      </div>
+      <nav class="section-nav" id="section-nav" aria-label="Registry sections" hidden></nav>
+      <div id="sections"></div>
     </section>
 
   </main>
@@ -868,6 +974,7 @@
       const steps = ['step-soon', 'step-password', 'step-list'];
       let password = '';
       let items = [];
+      let sections = null;
       let address = '';
       let pay = { venmo: '', zelle: '' };   // ways to give to a cash fund
       let active = null;   // item open in the dialog
@@ -988,6 +1095,7 @@
         $('list-loading').hidden = false;
         api.list().then(res => {
           items = res.items || [];
+          sections = res.sections || null;
           address = res.address || '';
           pay = { venmo: res.venmo || '', zelle: res.zelle || '' };
           renderList();
@@ -1002,18 +1110,60 @@
         return '';
       }
 
+      // Sections from the script, or (with an older script) gifts then cash funds.
+      function currentSections() {
+        if (sections) return sections;
+        const ids = type => items.filter(i => (i.type === 'fund') === (type === 'fund')).map(i => i.id);
+        return [{ name: 'Gifts', itemIds: ids('gift') }, { name: 'Cash funds', itemIds: ids('fund') }]
+          .filter(sec => sec.itemIds.length);
+      }
+
+      function sectionId(name, n) {
+        return 'sec-' + (String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || n);
+      }
+
       function renderList() {
-        const gifts = items.filter(i => i.type !== 'fund');
-        const funds = items.filter(i => i.type === 'fund');
         $('list-empty').hidden = items.length > 0;
-        // Still-needed gifts first, then ones that are all spoken for; sheet order within each.
-        const ordered = gifts.filter(i => i.remaining > 0 || myClaimsFor(i.id).length)
-          .concat(gifts.filter(i => i.remaining < 1 && !myClaimsFor(i.id).length));
-        $('gift-grid').replaceChildren(...ordered.map(renderGift));
-        $('funds').hidden = !funds.length;
-        $('fund-grid').replaceChildren(...funds.map(renderFund));
-        // With only funds, skip the gifts' "reserve, buy, ship" intro spacing.
-        $('funds').querySelector('.funds-intro').style.borderTop = gifts.length ? '' : 'none';
+        const secs = currentSections();
+        const byId = {};
+        items.forEach(i => { byId[i.id] = i; });
+        // A lone section with nothing to say about it needs no heading (or menu).
+        const plain = secs.length === 1 && !secs[0].description && !secs[0].image;
+        $('section-nav').hidden = secs.length < 2;
+        $('section-nav').replaceChildren(...secs.map((sec, n) =>
+          el('a', { href: '#' + sectionId(sec.name, n), text: sec.name })));
+        $('sections').replaceChildren(...secs.map((sec, n) => {
+          const list = sec.itemIds.map(id => byId[id]).filter(Boolean);
+          const gifts = list.filter(i => i.type !== 'fund');
+          const funds = list.filter(i => i.type === 'fund');
+          // Still-needed gifts first, then ones that are all spoken for; sheet order within each. Funds last.
+          const ordered = gifts.filter(i => i.remaining > 0 || myClaimsFor(i.id).length)
+            .concat(gifts.filter(i => i.remaining < 1 && !myClaimsFor(i.id).length));
+          return el('section', { class: 'reg-section', id: sectionId(sec.name, n) }, [
+            plain ? null : sectionHead(sec, funds.length > 0),
+            el('div', { class: 'gift-grid' }, ordered.map(renderGift).concat(funds.map(renderFund))),
+          ]);
+        }));
+      }
+
+      function sectionHead(sec, hasFunds) {
+        const text = el('div', { class: 'sec-text' }, [
+          el('h2', { class: 'section-title', text: sec.name }),
+          sec.description ? el('p', { class: 'section-intro', text: sec.description }) : null,
+          hasFunds ? el('p', { class: hasFunds && sec.description ? 'sec-pay' : 'section-intro',
+            text: (sec.description ? '' : 'Prefer to give toward something bigger? ') +
+              'Send any amount by Venmo or Zelle, then let us know so we can thank you.' }) : null,
+        ]);
+        const head = el('div', { class: 'sec-head' }, [text]);
+        const src = imageUrl(sec.image);
+        if (src) {
+          const img = el('img', { src: src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+          const photo = el('div', { class: 'sec-photo' }, [img]);
+          img.addEventListener('error', () => { photo.remove(); head.classList.remove('has-photo'); });
+          head.classList.add('has-photo');
+          head.prepend(photo);
+        }
+        return head;
       }
 
       // The photo, or the item's first letter if there's none or it fails to load.
@@ -1038,6 +1188,7 @@
           giftImage(item),
           el('div', { class: 'gift-body' }, [
             el('h3', { class: 'gift-name', text: item.name }),
+            item.description ? el('p', { class: 'gift-desc', text: item.description }) : null,
             item.notes ? el('span', { class: 'gift-notes', text: item.notes }) : null,
             el('div', { class: 'gift-actions' }, [btn]),
           ]),
@@ -1070,6 +1221,7 @@
             item.store ? el('span', { class: 'gift-store', text: item.store }) : null,
             el('h3', { class: 'gift-name', text: item.name }),
             item.price != null ? el('span', { class: 'gift-price', text: money(item.price) }) : null,
+            item.description ? el('p', { class: 'gift-desc', text: item.description }) : null,
             item.notes ? el('span', { class: 'gift-notes', text: item.notes }) : null,
             status ? el('span', { class: 'gift-status', text: status }) : null,
             actions,
@@ -1249,20 +1401,27 @@
       // ── Demo data (only with ?demo in the URL) ─────────────────────────────
       function demoApi() {
         const sample = [
-          { id: 'D1', name: 'Enameled Dutch oven', store: 'Williams Sonoma', link: 'https://www.williams-sonoma.com/', price: 420, image: '', wanted: 1, notes: 'Color: Sage', claimed: 0 },
-          { id: 'D2', name: 'Stoneware dinner plates', store: 'Crate & Barrel', link: 'https://www.crateandbarrel.com/', price: 18, image: '', wanted: 8, notes: '', claimed: 3 },
-          { id: 'D3', name: 'Linen sheet set, queen', store: 'Parachute', link: 'https://www.parachutehome.com/', price: 289, image: '', wanted: 1, notes: 'Color: Bone', claimed: 1 },
-          { id: 'D4', name: 'Hiking daypacks (pair)', store: 'REI', link: 'https://www.rei.com/', price: 129.95, image: '', wanted: 1, notes: '', claimed: 0 },
-          { id: 'F1', type: 'fund', name: 'Honeymoon fund', store: '', link: '', price: null, image: '', wanted: 1, notes: 'Two weeks on the coast of Portugal.', claimed: 0 },
-          { id: 'F2', type: 'fund', name: 'Our first home', store: '', link: '', price: null, image: '', wanted: 1, notes: '', claimed: 0 },
+          { id: 'D1', category: 'Cooking', name: 'Enameled Dutch oven', store: 'Williams Sonoma', link: 'https://www.williams-sonoma.com/', price: 420, image: '', wanted: 1, notes: 'Color: Sage', description: 'For the Sunday braises we keep promising our friends.', claimed: 0 },
+          { id: 'D2', category: 'Cooking', name: 'Stoneware dinner plates', store: 'Crate & Barrel', link: 'https://www.crateandbarrel.com/', price: 18, image: '', wanted: 8, notes: '', description: 'Enough for a full table.', claimed: 3 },
+          { id: 'D3', category: 'Home', name: 'Linen sheet set, queen', store: 'Parachute', link: 'https://www.parachutehome.com/', price: 289, image: '', wanted: 1, notes: 'Color: Bone', description: '', claimed: 1 },
+          { id: 'D4', category: 'Camping', name: 'Hiking daypacks (pair)', store: 'REI', link: 'https://www.rei.com/', price: 129.95, image: '', wanted: 1, notes: '', description: 'Ours have been held together with duct tape since 2019.', claimed: 0 },
+          { id: 'D5', category: 'Camping', name: 'Two-person tent', store: 'REI', link: 'https://www.rei.com/', price: 349, image: '', wanted: 1, notes: 'Color: Green', description: 'So we can keep coming back to Big Sur.', claimed: 0 },
+          { id: 'F1', category: 'Cash funds', type: 'fund', name: 'Honeymoon fund', store: '', link: '', price: null, image: '', wanted: 1, notes: '', description: 'Two weeks on the coast of Portugal.', claimed: 0 },
+          { id: 'F2', category: 'Cash funds', type: 'fund', name: 'Our first home', store: '', link: '', price: null, image: '', wanted: 1, notes: '', description: '', claimed: 0 },
         ];
+        const demoSections = [
+          { name: 'Camping', description: 'Our favorite weekends are spent in a tent somewhere along the coast.', image: 'assets/images/molera.webp' },
+          { name: 'Cooking', description: 'Most nights end with the two of us in the kitchen.', image: 'assets/images/nepenthe.webp' },
+          { name: 'Home', description: '', image: '' },
+          { name: 'Cash funds', description: '', image: 'assets/images/pfeiffer.webp' },
+        ].map(sec => Object.assign(sec, { itemIds: sample.filter(i => i.category === sec.name).map(i => i.id) }));
         const view = i => Object.assign({ type: 'gift' }, i, { remaining: i.type === 'fund' ? null : Math.max(0, i.wanted - i.claimed) });
         const claims = {};
         const wait = v => new Promise(r => setTimeout(() => r(v), 400));
         const fail = msg => new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(msg), { userMessage: msg })), 400));
         return {
           auth: () => wait({ ok: true }),
-          list: () => wait({ ok: true, items: sample.map(view), address: 'Spencer & Jenna\n123 Example Street\nLos Angeles, CA 90000', venmo: 'example-venmo', zelle: 'gifts@example.com' }),
+          list: () => wait({ ok: true, items: sample.map(view), sections: demoSections, address: 'Spencer & Jenna\n123 Example Street\nLos Angeles, CA 90000', venmo: 'example-venmo', zelle: 'gifts@example.com' }),
           contribute: () => wait({ ok: true }),
           claim: b => {
             const i = sample.find(x => x.id === b.itemId);

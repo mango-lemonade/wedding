@@ -21,6 +21,7 @@ const CONFIG = {
   TEXT_LIST_SHEET: 'Text list',
   REGISTRY_SHEET: 'Registry',
   GIFTS_SHEET: 'Gifts',
+  SECTIONS_SHEET: 'Sections',
   // RSVPs close at the end of this day, Pacific time. Leave blank to keep them open.
   DEADLINE: '2027-04-18',
   // How the deadline reads on the RSVP page.
@@ -55,7 +56,13 @@ const RESPONSE_HEADERS = [
 
 const TEXT_LIST_HEADERS = ['phone', 'household_id', 'household_name', 'updated_at'];
 
-const REGISTRY_HEADERS = ['item_id', 'name', 'store', 'link', 'price', 'image', 'wanted', 'notes', 'type'];
+const REGISTRY_HEADERS = [
+  'item_id', 'name', 'store', 'link', 'price', 'image', 'wanted', 'notes', 'type', 'category', 'description',
+];
+const SECTION_HEADERS = ['category', 'description', 'image'];
+// Where gifts and funds go when their category cell is blank.
+const DEFAULT_GIFT_CATEGORY = 'Gifts';
+const DEFAULT_FUND_CATEGORY = 'Cash funds';
 const REQUIRED_REGISTRY_COLUMNS = ['item_id', 'name', 'link', 'wanted'];
 const GIFT_HEADERS = [
   'claimed_at', 'claim_id', 'item_id', 'item_name', 'quantity', 'name', 'email', 'note',
@@ -109,6 +116,7 @@ function setup() {
   refreshTextList_();
   ensureSheet_(CONFIG.REGISTRY_SHEET, REGISTRY_HEADERS);
   getOrCreateSheet_(CONFIG.GIFTS_SHEET, GIFT_HEADERS);
+  ensureSheet_(CONFIG.SECTIONS_SHEET, SECTION_HEADERS);
   readGuests_(); // fails loudly here if the Guests tab is missing a column
   readRegistry_(); // fails loudly here if the Registry tab is missing a column
   expectedPassword_(); // fails loudly here if RSVP_PASSWORD isn't set
@@ -163,8 +171,8 @@ function submit_(payload) {
   return { ok: true, saved: rows.length };
 }
 
-/** Registry items with how many are still needed, plus the shipping address and the
- *  ways to give to a cash fund. */
+/** Registry items with how many are still needed, grouped into sections, plus the
+ *  shipping address and the ways to give to a cash fund. */
 function registry_(password) {
   checkPassword_(password);
   const items = registryItems(readRegistry_(), claimedCounts(readGifts_()));
@@ -172,6 +180,7 @@ function registry_(password) {
   return {
     ok: true,
     items: items,
+    sections: buildSections(items, readSections_()),
     address: formatAddress(props.getProperty(CONFIG.ADDRESS_PROPERTY)),
     venmo: String(props.getProperty(CONFIG.VENMO_PROPERTY) || '').trim().replace(/^@/, ''),
     zelle: String(props.getProperty(CONFIG.ZELLE_PROPERTY) || '').trim(),
@@ -525,8 +534,44 @@ function parseRegistry(values, formulas) {
         image: imageCol === -1 ? '' : imageFromCell(row[imageCol], x.formulas[imageCol]),
         wanted: wanted > 0 ? wanted : 1,
         notes: cell(row, 'notes'),
+        description: cell(row, 'description'),
+        category: cell(row, 'category') || (isFund ? DEFAULT_FUND_CATEGORY : DEFAULT_GIFT_CATEGORY),
       };
     });
+}
+
+/** The Sections tab: one row per category with its blurb and photo, in the order to show. */
+function parseSections(values, formulas) {
+  if (!values.length) return [];
+  const header = values[0].map(h => normalize(h).replace(/ /g, '_'));
+  const col = name => header.indexOf(name);
+  const text = (row, name) => col(name) === -1 || row[col(name)] == null ? '' : String(row[col(name)]).trim();
+  return values.slice(1)
+    .map((row, r) => ({
+      name: text(row, 'category'),
+      description: text(row, 'description'),
+      image: col('image') === -1 ? '' : imageFromCell(row[col('image')], ((formulas && formulas[r + 1]) || [])[col('image')]),
+    }))
+    .filter(sec => sec.name);
+}
+
+/** The sections guests see, each with the ids of its items in sheet order. Sections
+ *  follow the Sections tab's order; any category not listed there comes after, in the
+ *  order it first appears in the Registry tab. Sections with no items are left out. */
+function buildSections(items, sectionRows) {
+  const key = s => normalize(s);
+  const byKey = {};
+  const order = [];
+  const add = (name, info) => {
+    const k = key(name);
+    if (byKey[k]) return byKey[k];
+    byKey[k] = { name: name, description: info ? info.description : '', image: info ? info.image : '', itemIds: [] };
+    order.push(k);
+    return byKey[k];
+  };
+  sectionRows.forEach(sec => add(sec.name, sec));
+  items.forEach(i => add(i.category).itemIds.push(i.id));
+  return order.map(k => byKey[k]).filter(sec => sec.itemIds.length);
 }
 
 /** How many of each item are claimed (released claims don't count). */
@@ -613,6 +658,13 @@ function readRegistry_() {
   if (!sheet) return [];
   const range = sheet.getDataRange();
   return parseRegistry(range.getValues(), range.getFormulas());
+}
+
+function readSections_() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.SECTIONS_SHEET);
+  if (!sheet) return [];
+  const range = sheet.getDataRange();
+  return parseSections(range.getValues(), range.getFormulas());
 }
 
 function readGifts_() {

@@ -41,3 +41,9 @@ assets/fonts/*/WOFF2/*
 !assets/fonts/*/WOFF2/SangBleuSunrise-RegularItalic.woff2
 !assets/fonts/*/WOFF2/SangBleuSunrise-Medium.woff2
 !assets/fonts/*/WOFF2/SangBleuSunrise-Bold.woff2
+
+# clasp: links apps-script/ to our Apps Script project (IDs stay out of the public repo)
+.clasp.json
+apps-script/.clasp.json
+apps-script/.clone/
+apps-script/.deployment-id
