@@ -460,6 +460,7 @@
       height: 100%;
       object-fit: contain;
       padding: 14px;
+      mix-blend-mode: multiply;   /* product shots on white blend into the card */
     }
 
     .gift-img .placeholder {
@@ -1403,7 +1404,9 @@
         const sample = [
           { id: 'D1', category: 'Cooking', name: 'Enameled Dutch oven', store: 'Williams Sonoma', link: 'https://www.williams-sonoma.com/', price: 420, image: '', wanted: 1, notes: 'Color: Sage', description: 'For the Sunday braises we keep promising our friends.', claimed: 0 },
           { id: 'D2', category: 'Cooking', name: 'Stoneware dinner plates', store: 'Crate & Barrel', link: 'https://www.crateandbarrel.com/', price: 18, image: '', wanted: 8, notes: '', description: 'Enough for a full table.', claimed: 3 },
-          { id: 'D3', category: 'Home', name: 'Linen sheet set, queen', store: 'Parachute', link: 'https://www.parachutehome.com/', price: 289, image: '', wanted: 1, notes: 'Color: Bone', description: '', claimed: 1 },
+          { id: 'L1', category: 'The latte setup', name: 'Flair 2GO espresso maker', store: 'Flair Espresso', link: 'https://flairespresso.com/products/flair-2go', price: 199, image: 'assets/registry/latte/flair-2go.webp', wanted: 1, notes: 'Color: Black', description: 'Real espresso from a lever press that folds into its own case.', claimed: 0 },
+          { id: 'L2', category: 'The latte setup', name: 'Flair Wizard Stovetop Milk Steamer', store: 'Flair Espresso', link: 'https://flairespresso.com/products/wizard-stovetop-milk-steamer', price: 189, image: 'assets/registry/latte/flair-wizard-steamer.webp', wanted: 1, notes: '', description: 'A real steam wand that runs on the camp stove.', claimed: 1 },
+          { id: 'L3', category: 'The latte setup', name: 'Flair Royal Grinder', store: 'Flair Espresso', link: 'https://flairespresso.com/products/the-royal-grinder', price: 159, image: 'assets/registry/latte/flair-royal-grinder.webp', wanted: 1, notes: 'Color: Black', description: 'A hand grinder fine enough for espresso.', claimed: 0 },
           { id: 'D4', category: 'Camping', name: 'Hiking daypacks (pair)', store: 'REI', link: 'https://www.rei.com/', price: 129.95, image: '', wanted: 1, notes: '', description: 'Ours have been held together with duct tape since 2019.', claimed: 0 },
           { id: 'D5', category: 'Camping', name: 'Two-person tent', store: 'REI', link: 'https://www.rei.com/', price: 349, image: '', wanted: 1, notes: 'Color: Green', description: 'So we can keep coming back to Big Sur.', claimed: 0 },
           { id: 'F1', category: 'Cash funds', type: 'fund', name: 'Honeymoon fund', store: '', link: '', price: null, image: '', wanted: 1, notes: '', description: 'Two weeks on the coast of Portugal.', claimed: 0 },
@@ -1412,7 +1415,7 @@
         const demoSections = [
           { name: 'Camping', description: 'Our favorite weekends are spent in a tent somewhere along the coast.', image: 'assets/images/molera.webp' },
           { name: 'Cooking', description: 'Most nights end with the two of us in the kitchen.', image: 'assets/images/nepenthe.webp' },
-          { name: 'Home', description: '', image: '' },
+          { name: 'The latte setup', description: 'Yes, a camp latte is possible. Each piece is its own gift, and together they make real espresso and steamed milk on the camp stove.', image: 'assets/registry/latte/latte-section.webp' },
           { name: 'Cash funds', description: '', image: 'assets/images/pfeiffer.webp' },
         ].map(sec => Object.assign(sec, { itemIds: sample.filter(i => i.category === sec.name).map(i => i.id) }));
         const view = i => Object.assign({ type: 'gift' }, i, { remaining: i.type === 'fund' ? null : Math.max(0, i.wanted - i.claimed) });
