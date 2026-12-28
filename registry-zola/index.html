@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <!-- Hidden until the registry is ready: visitors go home unless ?preview is in the URL. -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (!q.has('preview')) location.replace('../');
+    })();
+  </script>
+  <title>Registry · Spencer & Jenna May 2027</title>
+  <meta property="og:title" content="Registry · Spencer & Jenna May 2027">
+  <meta property="og:description" content="Our wedding registry. Spencer & Jenna, Big Sur, Memorial Day weekend 2027.">
+  <meta property="og:url" content="https://info.spencerandjenna.com/registry-zola/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://info.spencerandjenna.com/assets/images/socialcard.JPG">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Light.woff2') format('woff2');
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-LightItalic.woff2') format('woff2');
+      font-weight: 300;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-RegularItalic.woff2') format('woff2');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'SangBleu Sunrise';
+      src: url('../assets/fonts/SangBleu Sunrise/WOFF2/SangBleuSunrise-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+
+    :root {
+      color-scheme: light;
+      /* SangBleu Sunrise everywhere (licensed to Jenna; only WOFF2 files may be committed). */
+      --font-display: 'SangBleu Sunrise', Georgia, serif;
+      --font-body: 'SangBleu Sunrise', Georgia, serif;
+      --green-dark: #0C260F;
+      --green-mid: #485B4A;
+      --cream: #FBFBFB;
+      --teal: #8DB32A;
+      --teal-light: #A8CC3A;
+      --teal-pale: rgba(141, 179, 42, 0.1);
+      --text: #1A1A1A;
+      --text-muted: #5A6B5B;
+      --rule: #D6DDD6;
+      --sand: #F2F4F0;
+      --error: #9B2C1F;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background-color: #FBFBFB !important;
+      color: #1A1A1A;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    a {
+      color: inherit;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(141, 179, 42, 0.6);
+    }
+
+    /* ── TOP BAR + HERO ── */
+    .top-bar {
+      background: var(--green-dark);
+      text-align: center;
+      padding: 10px 24px;
+    }
+
+    .top-bar a {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(251, 251, 251, 0.45);
+      text-decoration: none;
+      font-weight: 400;
+    }
+
+    .top-bar a:hover {
+      color: rgba(251, 251, 251, 0.8);
+    }
+
+    .hero {
+      background: var(--green-dark);
+      color: var(--cream);
+      text-align: center;
+      padding: 64px 28px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 30%, rgba(42, 125, 111, 0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 15% 85%, rgba(72, 91, 74, 0.35) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero>* {
+      position: relative;
+    }
+
+    .eyebrow {
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--teal);
+      display: block;
+    }
+
+    .hero .eyebrow {
+      color: var(--teal-light);
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 8vw, 72px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-style: italic;
+      font-size: clamp(13px, 2vw, 17px);
+      color: rgba(251, 251, 251, 0.6);
+      letter-spacing: 0.06em;
+    }
+
+    .hero-deadline {
+      margin-top: 22px;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--teal-light);
+    }
+
+    /* ── LAYOUT ── */
+    .page-wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 56px 28px 72px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .section-intro {
+      font-size: 15px;
+      color: #435444;
+      line-height: 1.85;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      font-family: inherit;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 500;
+      line-height: 1;
+      border-radius: 2px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: var(--green-dark);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-light);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--rule);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .btn:focus-visible,
+    .btn-link:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    /* ── THEMES ── */
+    .registry-wrap {
+      max-width: 1040px;
+    }
+
+    .registry-intro {
+      max-width: 620px;
+      margin: 0 auto 64px;
+      text-align: center;
+    }
+
+    .registry-intro .section-intro {
+      margin-bottom: 30px;
+    }
+
+    .theme {
+      display: grid;
+      grid-template-columns: 6fr 5fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .theme + .theme {
+      margin-top: 72px;
+      padding-top: 72px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .theme:nth-of-type(even) {
+      grid-template-columns: 5fr 6fr;
+    }
+
+    .theme:nth-of-type(even) .theme-photo {
+      order: 2;
+    }
+
+    .theme-photo {
+      aspect-ratio: 4 / 3;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--sand);
+    }
+
+    .theme-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .theme .eyebrow {
+      margin-bottom: 12px;
+    }
+
+    .theme .section-intro {
+      margin-bottom: 26px;
+    }
+
+    .closing {
+      max-width: 620px;
+      margin: 96px auto 0;
+      padding-top: 64px;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+    }
+
+    .closing .section-intro {
+      margin-bottom: 30px;
+    }
+
+    .zola-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 48px 20px 44px;
+      }
+
+      .page-wrap {
+        padding: 40px 20px 56px;
+      }
+
+      .registry-intro {
+        margin-bottom: 44px;
+      }
+
+      .theme,
+      .theme:nth-of-type(even) {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        text-align: center;
+      }
+
+      .theme:nth-of-type(even) .theme-photo {
+        order: 0;
+      }
+
+      .theme-photo {
+        aspect-ratio: 3 / 2;
+      }
+
+      .theme + .theme {
+        margin-top: 52px;
+        padding-top: 52px;
+      }
+
+      .closing {
+        margin-top: 64px;
+        padding-top: 48px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-bar"><a href="../">← Wedding weekend details</a></div>
+
+  <header class="hero">
+    <span class="eyebrow">With love &amp; thanks</span>
+    <h1 class="hero-title">Registry</h1>
+    <p class="hero-sub">Spencer &amp; Jenna · Saturday, May 29, 2027 · Big Sur</p>
+  </header>
+
+  <main class="page-wrap registry-wrap" id="main">
+    <div class="registry-intro">
+      <h2 class="section-title">Your presence is the greatest gift</h2>
+      <p class="section-intro">If you'd like to give something more, here's a little of what we're dreaming about for
+        our life together. Everything lives on our Zola registry.</p>
+      <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">See our registry on Zola</a>
+    </div>
+
+    <!-- One <section class="theme"> per theme. Photos alternate sides automatically. -->
+    <section class="theme" id="latte">
+      <div class="theme-photo">
+        <img src="../assets/registry/latte/latte-section.webp" alt="A travel espresso maker, milk steamer and hand grinder on a picnic table">
+      </div>
+      <div class="theme-text">
+        <span class="eyebrow">Mornings</span>
+        <h2 class="section-title">The latte setup</h2>
+        <p class="section-intro">Yes, a camp latte is possible. A travel kit that makes real espresso and steamed milk
+          on the camp stove, so the best coffee of the trip happens wherever we park the car.</p>
+        <a class="btn btn-secondary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
+      </div>
+    </section>
+
+    <section class="theme" id="campfire">
+      <div class="theme-photo">
+        <img src="../assets/registry/campfire/campfire-section.webp" alt="Friends with mugs gathered around a fire pit and table">
+      </div>
+      <div class="theme-text">
+        <span class="eyebrow">Evenings</span>
+        <h2 class="section-title">Around the campfire</h2>
+        <p class="section-intro">Our favorite part of any trip is the evening: a fire going, something on the grill, and
+          friends pulling up a chair. We're dreaming of a cozy camp setup to gather around for years to come.</p>
+        <a class="btn btn-secondary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
+      </div>
+    </section>
+
+    <div class="closing">
+      <h2 class="section-title">Thank you</h2>
+      <p class="section-intro">Every gift, big or small, means the world to us, and so does having you there with us in
+        Big Sur.</p>
+      <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">See our registry on Zola</a>
+      <p class="zola-note" id="zola-note" hidden>Our Zola registry link is coming soon.</p>
+    </div>
+  </main>
+
+  <script>
+    // Our Zola registry's address. Until it's set, the buttons are hidden and a note says it's coming soon.
+    const ZOLA_URL = 'https://www.zola.com/registry/spencerandjennamay29';
+
+    document.querySelectorAll('.zola-link').forEach(a => {
+      if (ZOLA_URL) a.href = ZOLA_URL;
+      else a.hidden = true;
+    });
+    document.getElementById('zola-note').hidden = !!ZOLA_URL;
+  </script>
+</body>
+
+</html>
