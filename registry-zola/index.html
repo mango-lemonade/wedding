@@ -64,7 +64,6 @@
       font-display: swap;
     }
 
-
     :root {
       color-scheme: light;
       /* SangBleu Sunrise everywhere (licensed to Jenna; only WOFF2 files may be committed). */
@@ -289,7 +288,7 @@
     }
 
     .registry-intro .section-intro {
-      margin-bottom: 30px;
+      margin-bottom: 0;
     }
 
     .theme {
@@ -344,13 +343,7 @@
     }
 
     .closing .section-intro {
-      margin-bottom: 30px;
-    }
-
-    .zola-note {
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--text-muted);
+      margin-bottom: 0;
     }
 
     @media (max-width: 600px) {
@@ -412,7 +405,6 @@
       <h2 class="section-title">Your presence is the greatest gift</h2>
       <p class="section-intro">If you'd like to give something more, here's a little of what we're dreaming about for
         our life together. Everything lives on our Zola registry.</p>
-      <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">See our registry on Zola</a>
     </div>
 
     <!-- One <section class="theme"> per theme. Photos alternate sides automatically. -->
@@ -425,7 +417,7 @@
         <h2 class="section-title">The latte setup</h2>
         <p class="section-intro">Yes, a camp latte is possible. A travel kit that makes real espresso and steamed milk
           on the camp stove, so the best coffee of the trip happens wherever we park the car.</p>
-        <a class="btn btn-secondary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
+        <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
       </div>
     </section>
 
@@ -438,7 +430,21 @@
         <h2 class="section-title">Around the campfire</h2>
         <p class="section-intro">Our favorite part of any trip is the evening: a fire going, something on the grill, and
           friends pulling up a chair. We're dreaming of a cozy camp setup to gather around for years to come.</p>
-        <a class="btn btn-secondary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
+        <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
+      </div>
+    </section>
+
+    <section class="theme" id="water">
+      <div class="theme-photo">
+        <img src="../assets/registry/water/water-section.webp" alt="A surfboard strapped to the roof of a car at dusk">
+      </div>
+      <div class="theme-text">
+        <span class="eyebrow">Afternoons</span>
+        <h2 class="section-title">On the water</h2>
+        <p class="section-intro">Most of our trips are planned around the surf report. We'd love gear for the whole
+          ritual: getting the boards to the beach, rinsing off, changing out of wetsuits, and warming up by the car
+          afterward.</p>
+        <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">Find it on Zola</a>
       </div>
     </section>
 
@@ -446,20 +452,17 @@
       <h2 class="section-title">Thank you</h2>
       <p class="section-intro">Every gift, big or small, means the world to us, and so does having you there with us in
         Big Sur.</p>
-      <a class="btn btn-primary zola-link" href="#" target="_blank" rel="noopener">See our registry on Zola</a>
-      <p class="zola-note" id="zola-note" hidden>Our Zola registry link is coming soon.</p>
     </div>
   </main>
 
   <script>
-    // Our Zola registry's address. Until it's set, the buttons are hidden and a note says it's coming soon.
+    // Our Zola registry's address. Every "Find it on Zola" button links here (hidden if it's blank).
     const ZOLA_URL = 'https://www.zola.com/registry/spencerandjennamay29';
 
     document.querySelectorAll('.zola-link').forEach(a => {
       if (ZOLA_URL) a.href = ZOLA_URL;
       else a.hidden = true;
     });
-    document.getElementById('zola-note').hidden = !!ZOLA_URL;
   </script>
 </body>
 
